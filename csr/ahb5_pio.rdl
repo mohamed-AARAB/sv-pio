@@ -1,100 +1,268 @@
 // SPDX-License-Identifier: MIT
-// SystemRDL 2.0 Register Map for ahb5_pio
-// Regenerate SV / C headers / Docs / Python regmodel via: `make csr`
+// Copyright (c) Mohamed AARAB
+//
+// SystemRDL 2.0 register map for ahb5_pio.
+//
+// Mirrors the Raspberry Pi RP2350 PIO register map ("PIO version 1") so that
+// software written against pico-sdk `hardware/regs/pio.h` offsets can drive
+// this IP unchanged. Reference: pico-sdk src/rp2350/hardware_regs/.../pio.h
+//
+// Regenerate RTL / C header / docs with: `make csr`
+//
+// Notes on the implementation strategy:
+//  * Plain storage registers (CLKDIV, EXECCTRL, ...) live inside the generated
+//    regblock.
+//  * Registers with side effects (FIFO push/pop, W1C flags owned by the core,
+//    instruction memory, forced instruction execution, RX FIFO put/get) are
+//    declared `external`, so that the core implements their semantics.
+//  * The RP2xxx atomic aliases (+0x1000 XOR, +0x2000 SET, +0x3000 CLR) are not
+//    part of this map: they are decoded in the bus adapter and turned into
+//    bit-enable masked writes (`wr_biten`).
 
 addrmap ahb5_pio_regs {
-    name = "ahb5_pio Control and Status Registers";
-    desc = "AHB5 pio peripheral IP block for FPGA and ASIC";
+    name = "ahb5_pio registers (RP2350 PIO compatible)";
+    desc = "Programmable I/O block: 4 state machines, 32-instruction memory.";
 
-    default regwidth = 32;
+    default regwidth    = 32;
     default accesswidth = 32;
     default sw = rw;
     default hw = r;
 
+    // -------------------------------------------------------------------------
+    // Global control
+    // -------------------------------------------------------------------------
     reg {
-        name = "IP Identification";
-        desc = "Read-only fixed IP identification tag.";
+        name = "PIO control register";
         field {
-            sw = r;
-            hw = na;
-        } ID[31:0] = 32'h56495001;
-    } ID @ 0x00;
+            desc = "Enable/disable each of the four state machines.";
+        } SM_ENABLE[3:0] = 0;
+        // SystemRDL only allows `singlepulse` on 1-bit fields, so the 4-bit
+        // self-clearing fields of the RP2350 map are split into one field per SM.
+        // The bit positions (and therefore the software view) are unchanged.
+        //
+        // SM_RESTART: write 1 to clear internal SM state (shift counters, ISR,
+        // delay counter, IRQ wait, stalled forced instruction, sticky output).
+        field { singlepulse; } SM_RESTART0[4:4] = 0;
+        field { singlepulse; } SM_RESTART1[5:5] = 0;
+        field { singlepulse; } SM_RESTART2[6:6] = 0;
+        field { singlepulse; } SM_RESTART3[7:7] = 0;
+        // CLKDIV_RESTART: write 1 to restart a clock divider from phase 0.
+        field { singlepulse; } CLKDIV_RESTART0[8:8]   = 0;
+        field { singlepulse; } CLKDIV_RESTART1[9:9]   = 0;
+        field { singlepulse; } CLKDIV_RESTART2[10:10] = 0;
+        field { singlepulse; } CLKDIV_RESTART3[11:11] = 0;
+        // PREV/NEXT_PIO_MASK: SM masks in the neighbouring PIO blocks
+        // (only meaningful in multi-block systems).
+        field { singlepulse; } PREV_PIO_MASK0[16:16] = 0;
+        field { singlepulse; } PREV_PIO_MASK1[17:17] = 0;
+        field { singlepulse; } PREV_PIO_MASK2[18:18] = 0;
+        field { singlepulse; } PREV_PIO_MASK3[19:19] = 0;
+        field { singlepulse; } NEXT_PIO_MASK0[20:20] = 0;
+        field { singlepulse; } NEXT_PIO_MASK1[21:21] = 0;
+        field { singlepulse; } NEXT_PIO_MASK2[22:22] = 0;
+        field { singlepulse; } NEXT_PIO_MASK3[23:23] = 0;
+        field { singlepulse; } NEXTPREV_SM_ENABLE[24:24]      = 0;
+        field { singlepulse; } NEXTPREV_SM_DISABLE[25:25]     = 0;
+        field { singlepulse; } NEXTPREV_CLKDIV_RESTART[26:26] = 0;
+    } CTRL @ 0x000;
 
     reg {
-        name = "IP Version";
-        desc = "Read-only semantic version {major[7:0], minor[7:0], patch[15:0]}.";
-        field {
-            sw = r;
-            hw = na;
-        } PATCH[15:0] = 16'h0000;
-        field {
-            sw = r;
-            hw = na;
-        } MINOR[23:16] = 8'h01;
-        field {
-            sw = r;
-            hw = na;
-        } MAJOR[31:24] = 8'h00;
-    } VERSION @ 0x04;
+        name = "FIFO status register";
+        default sw = r;
+        default hw = w;
+        field {} RXFULL[3:0]   = 0x0;
+        field {} RXEMPTY[11:8] = 0xf;
+        field {} TXFULL[19:16] = 0x0;
+        field {} TXEMPTY[27:24] = 0xf;
+    } FSTAT @ 0x004;
 
     reg {
-        name = "Control Register";
-        desc = "Global control bits for ahb5_pio_core.";
-        field {
-            desc = "Enable core operation.";
-            sw = rw;
-            hw = r;
-        } ENABLE[0:0] = 1'b0;
-        field {
-            desc = "Self-clearing software reset pulse.";
-            sw = w;
-            hw = r;
-            singlepulse;
-        } SW_RST[1:1] = 1'b0;
-    } CTRL @ 0x08;
+        name = "FIFO debug register";
+        desc = "Sticky flags, write 1 to clear. Set by hardware on stall/over/underflow.";
+        default sw = rw;
+        default hw = rw;
+        default onwrite = woclr;
+        default we;
+        field { desc = "SM stalled on a full RX FIFO (blocking PUSH or autopush)."; } RXSTALL[3:0]  = 0;
+        field { desc = "RX FIFO read while empty.";                                 } RXUNDER[11:8] = 0;
+        field { desc = "TX FIFO written while full.";                                } TXOVER[19:16] = 0;
+        field { desc = "SM stalled on an empty TX FIFO (blocking PULL or autopull)."; } TXSTALL[27:24] = 0;
+    } FDEBUG @ 0x008;
 
     reg {
-        name = "Status Register";
-        desc = "Live core status and activity counter.";
-        field {
-            desc = "1 when core is active.";
-            sw = r;
-            hw = w;
-        } BUSY[0:0] = 1'b0;
-        field {
-            desc = "Free-running 16-bit activity tick counter.";
-            sw = r;
-            hw = w;
-        } TICK_COUNT[31:16] = 16'h0000;
-    } STATUS @ 0x0C;
+        name = "FIFO levels";
+        default sw = r;
+        default hw = w;
+        field {} TX0[3:0]   = 0;
+        field {} RX0[7:4]   = 0;
+        field {} TX1[11:8]  = 0;
+        field {} RX1[15:12] = 0;
+        field {} TX2[19:16] = 0;
+        field {} RX2[23:20] = 0;
+        field {} TX3[27:24] = 0;
+        field {} RX3[31:28] = 0;
+    } FLEVEL @ 0x00C;
+
+    // Write to push into a state machine's TX FIFO.
+    external reg {
+        name = "TX FIFO write port";
+        field { sw = w; hw = r; } DATA[31:0];
+    } TXF[4] @ 0x010 += 0x4;
+
+    // Read to pop from a state machine's RX FIFO.
+    external reg {
+        name = "RX FIFO read port";
+        field { sw = r; hw = w; } DATA[31:0];
+    } RXF[4] @ 0x020 += 0x4;
+
+    external reg {
+        name = "State machine IRQ flags (write 1 to clear)";
+        field { sw = rw; hw = rw; onwrite = woclr; } IRQ[7:0];
+    } IRQ @ 0x030;
+
+    external reg {
+        name = "Force state machine IRQ flags";
+        field { sw = w; hw = r; } IRQ_FORCE[7:0];
+    } IRQ_FORCE @ 0x034;
 
     reg {
-        name = "Scratch Register";
-        desc = "General-purpose read/write register for bus & byte-strobe testing.";
-        field {
-            sw = rw;
-            hw = r;
-        } DATA[31:0] = 32'h0;
-    } SCRATCH @ 0x10;
+        name = "GPIO input synchronizer bypass (1 = bypass)";
+        field {} INPUT_SYNC_BYPASS[31:0] = 0;
+    } INPUT_SYNC_BYPASS @ 0x038;
 
     reg {
-        name = "Interrupt Enable";
-        desc = "Mask register for ahb5_pio interrupts.";
-        field {
-            desc = "Enable tick-overflow interrupt.";
-            sw = rw;
-            hw = r;
-        } TICK_OVF_EN[0:0] = 1'b0;
-    } IRQ_EN @ 0x14;
+        name = "Debug: pad output values driven by PIO";
+        field { sw = r; hw = w; } DBG_PADOUT[31:0] = 0;
+    } DBG_PADOUT @ 0x03C;
 
     reg {
-        name = "Interrupt Status";
-        desc = "Write-1-to-clear interrupt status register.";
-        field {
-            desc = "Tick overflow event pending (W1C).";
-            sw = rw;
-            hw = w;
-            woclr;
-        } TICK_OVF[0:0] = 1'b0;
-    } IRQ_STAT @ 0x18;
+        name = "Debug: pad output enables driven by PIO";
+        field { sw = r; hw = w; } DBG_PADOE[31:0] = 0;
+    } DBG_PADOE @ 0x040;
+
+    reg {
+        name = "Hardware configuration information";
+        default sw = r;
+        default hw = na;
+        field {} FIFO_DEPTH[5:0]  = 4;
+        field {} SM_COUNT[11:8]   = 4;
+        field {} IMEM_SIZE[21:16] = 32;
+        field { desc = "0 = RP2040 (v0), 1 = RP2350 (v1)."; } VERSION[31:28] = 1;
+    } DBG_CFGINFO @ 0x044;
+
+    // Write-only instruction memory.
+    external reg {
+        name = "Instruction memory slot";
+        field { sw = w; hw = r; } INSTR_MEM[15:0];
+    } INSTR_MEM[32] @ 0x048 += 0x4;
+
+    // -------------------------------------------------------------------------
+    // Per state machine registers (SM0 @ 0x0C8, stride 0x18)
+    // -------------------------------------------------------------------------
+    regfile pio_sm_t {
+        reg {
+            name = "Clock divisor: f = clk_sys / (INT + FRAC/256)";
+            field {} FRAC[15:8] = 0;
+            field { desc = "Integer part; 0 is interpreted as 65536."; } INT[31:16] = 1;
+        } CLKDIV @ 0x00;
+
+        reg {
+            name = "Execution settings";
+            field {} STATUS_N[4:0]     = 0;
+            field { desc = "0 = TX level, 1 = RX level, 2 = IRQ flag."; } STATUS_SEL[6:5] = 0;
+            field {} WRAP_BOTTOM[11:7] = 0;
+            field {} WRAP_TOP[16:12]   = 0x1f;
+            field {} OUT_STICKY[17:17] = 0;
+            field {} INLINE_OUT_EN[18:18] = 0;
+            field {} OUT_EN_SEL[23:19] = 0;
+            field {} JMP_PIN[28:24]    = 0;
+            field {} SIDE_PINDIR[29:29] = 0;
+            field {} SIDE_EN[30:30]    = 0;
+            field { sw = r; hw = w; desc = "A forced instruction is stalled."; } EXEC_STALLED[31:31] = 0;
+        } EXECCTRL @ 0x04;
+
+        reg {
+            name = "Shift register control";
+            field { desc = "Pins visible to IN/WAIT/MOV PINS (0 = 32)."; } IN_COUNT[4:0] = 0;
+            field {} FJOIN_RX_GET[14:14] = 0;
+            field {} FJOIN_RX_PUT[15:15] = 0;
+            field {} AUTOPUSH[16:16]     = 0;
+            field {} AUTOPULL[17:17]     = 0;
+            field { desc = "1 = shift right."; } IN_SHIFTDIR[18:18]  = 1;
+            field { desc = "1 = shift right."; } OUT_SHIFTDIR[19:19] = 1;
+            field { desc = "0 = 32."; } PUSH_THRESH[24:20] = 0;
+            field { desc = "0 = 32."; } PULL_THRESH[29:25] = 0;
+            field { hw = r; hwclr; } FJOIN_TX[30:30] = 0;
+            field { hw = r; hwclr; } FJOIN_RX[31:31] = 0;
+        } SHIFTCTRL @ 0x08;
+
+        reg {
+            name = "Current instruction address";
+            field { sw = r; hw = w; } ADDR[4:0] = 0;
+        } ADDR @ 0x0C;
+
+        // Read: instruction at the current PC. Write: execute immediately.
+        external reg {
+            name = "Current / forced instruction";
+            field { sw = rw; hw = rw; } INSTR[15:0];
+        } INSTR @ 0x10;
+
+        reg {
+            name = "Pin mapping";
+            field {} OUT_BASE[4:0]       = 0;
+            field {} SET_BASE[9:5]       = 0;
+            field {} SIDESET_BASE[14:10] = 0;
+            field {} IN_BASE[19:15]      = 0;
+            field { desc = "0..32"; } OUT_COUNT[25:20] = 0;
+            field { desc = "0..5";  } SET_COUNT[28:26] = 5;
+            field { desc = "0..5, includes the optional enable bit."; } SIDESET_COUNT[31:29] = 0;
+        } PINCTRL @ 0x14;
+    };
+
+    pio_sm_t SM[4] @ 0x0C8 += 0x18;
+
+    // RP2350: random access to RX FIFO storage (RXFx_PUTGETy, index = x*4 + y).
+    external reg {
+        name = "RX FIFO random-access entry";
+        field { sw = rw; hw = rw; } DATA[31:0];
+    } RXF_PUTGET[16] @ 0x128 += 0x4;
+
+    reg {
+        name = "GPIO window base (RP2350, 48-GPIO packages)";
+        field {} GPIOBASE[4:4] = 0;
+    } GPIOBASE @ 0x168;
+
+    reg {
+        name = "Raw interrupts";
+        default sw = r;
+        default hw = w;
+        field {} RXNEMPTY[3:0] = 0;
+        field {} TXNFULL[7:4]  = 0;
+        field { desc = "SM IRQ flags 0..7."; } SM[15:8] = 0;
+    } INTR @ 0x16C;
+
+    regfile pio_irq_t {
+        reg {
+            name = "Interrupt enable";
+            field {} RXNEMPTY[3:0] = 0;
+            field {} TXNFULL[7:4]  = 0;
+            field {} SM[15:8]      = 0;
+        } INTE @ 0x0;
+        reg {
+            name = "Interrupt force";
+            field {} RXNEMPTY[3:0] = 0;
+            field {} TXNFULL[7:4]  = 0;
+            field {} SM[15:8]      = 0;
+        } INTF @ 0x4;
+        reg {
+            name = "Interrupt status after masking and forcing";
+            default sw = r;
+            default hw = w;
+            field {} RXNEMPTY[3:0] = 0;
+            field {} TXNFULL[7:4]  = 0;
+            field {} SM[15:8]      = 0;
+        } INTS @ 0x8;
+    };
+
+    pio_irq_t IRQ_CTRL[2] @ 0x170 += 0xC;
 };

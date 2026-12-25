@@ -11,21 +11,17 @@ except ImportError:  # cocotb < 2.0 compatibility
     from cocotb.runner import get_runner
 
 ROOT = Path(__file__).resolve().parents[2]
-RTL_DIR = ROOT / "rtl"
 
 
 def _rtl_sources() -> list[Path]:
-    sources = [
-        RTL_DIR / "ahb5_pio_pkg.sv",
-        RTL_DIR / "prim" / "prim_clock_gating.sv",
-        RTL_DIR / "prim" / "prim_rst_sync.sv",
-        RTL_DIR / "prim" / "prim_cdc_2ff.sv",
-        RTL_DIR / "prim" / "prim_sram_1p.sv",
-        RTL_DIR / "ahb5_pio_ahb5.sv" if (RTL_DIR / "ahb5_pio_ahb5.sv").exists() else RTL_DIR / "ahb5_pio_ahb5_if.sv",
-        RTL_DIR / "ahb5_pio_reg_top.sv",
-        RTL_DIR / "ahb5_pio_core.sv",
-        RTL_DIR / "ahb5_pio_top.sv",
-    ]
+    """Read the single-source-of-truth SystemVerilog filelist."""
+    filelist = ROOT / "lint" / "sv_filelist.f"
+    sources: list[Path] = []
+    for raw in filelist.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        sources.append(ROOT / line)
     return sources
 
 
@@ -41,6 +37,7 @@ def test_ahb5_pio_sim() -> None:
             "-Wall",
             "--timing",
             "--assert",
+            str(ROOT / "lint" / "verilator.vlt"),
             "--trace-fst" if waves else "--trace-structs",
         ]
 

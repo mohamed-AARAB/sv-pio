@@ -5,3 +5,12 @@
 
 // Allow unused informational signals explicitly sunk into `_unused_*`
 lint_off -rule UNUSEDSIGNAL -file "*" -match "*_unused_*"
+
+// PeakRDL-regblock generated CSR files: waive generator-emitted style/struct notices
+lint_off -rule GENUNNAMED -file "*ahb5_pio_csr*.sv"
+lint_off -rule MULTIDRIVEN -file "*ahb5_pio_csr*.sv"
+lint_off -rule UNUSEDSIGNAL -file "*ahb5_pio_csr*.sv"
+lint_off -rule UNUSEDPARAM -file "*ahb5_pio_csr*.sv"
+lint_off -rule WIDTHEXPAND -file "*ahb5_pio_csr*.sv"
+lint_off -rule WIDTHTRUNC -file "*ahb5_pio_csr*.sv"
+lint_off -rule CASEINCOMPLETE -file "*ahb5_pio_csr*.sv"

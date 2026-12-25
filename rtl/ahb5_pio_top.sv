@@ -2,66 +2,69 @@
 // Copyright (c) Mohamed AARAB
 //
 /// @file ahb5_pio_top.sv
-/// @brief Top-level AHB5 peripheral wrapper for ahb5_pio.
-/// @details Integrates the AHB5 subordinate interface adapter,
-///          the CSR register bank (ahb5_pio_reg_top),
-///          and the protocol-agnostic ahb5_pio_core module.
+/// @brief Top-level AHB5 peripheral wrapper for the RP2350-compatible PIO block.
+/// @details Integrates:
+///          1. `ahb5_pio_ahb5_if` — AMBA 5 AHB subordinate adapter with RP2xxx
+///             atomic register aliases (+0x1000 XOR, +0x2000 SET, +0x3000 CLR).
+///          2. `ahb5_pio_csr`     — PeakRDL-generated RP2350 PIO register bank.
+///          3. `ahb5_pio_core`    — Protocol-agnostic 4-SM PIO engine.
 
 module ahb5_pio_top
   import ahb5_pio_pkg::*;
+  import ahb5_pio_csr_pkg::*;
 #(
-    parameter int unsigned ADDR_W = ahb5_pio_pkg::CFG_ADDR_W,
+    parameter int unsigned ADDR_W = 14,
     parameter int unsigned DATA_W = ahb5_pio_pkg::CFG_DATA_W
 ) (
     /// System clock (rising edge active).
-    input  logic              clk_i,
-    /// Active-low reset (async_low).
-    input  logic              rst_ni,
+    input  logic                 clk_i,
+    /// Active-low asynchronous reset.
+    input  logic                 rst_ni,
 
     // AMBA 5 AHB Subordinate Port
-    /// Subordinate select.
-    input  logic              hsel_i,
-    /// Transfer type (IDLE/BUSY/NONSEQ/SEQ).
-    input  logic [1:0]        htrans_i,
-    /// Global transfer ready input.
-    input  logic              hready_i,
-    /// Write enable (1=Write, 0=Read).
-    input  logic              hwrite_i,
-    /// Transfer size.
-    input  logic [2:0]        hsize_i,
-    /// Burst type.
-    input  logic [2:0]        hburst_i,
-    /// Protection control.
-    input  logic [3:0]        hprot_i,
-    /// Address bus.
-    input  logic [ADDR_W-1:0] haddr_i,
-    /// Write data bus.
-    input  logic [DATA_W-1:0] hwdata_i,
-    /// Read data bus.
-    output logic [DATA_W-1:0] hrdata_o,
-    /// Subordinate ready output.
-    output logic              hreadyout_o,
-    /// Transfer response (0=OKAY, 1=ERROR).
-    output logic              hresp_o,
+    input  logic                 hsel_i,
+    input  logic [1:0]           htrans_i,
+    input  logic                 hready_i,
+    input  logic                 hwrite_i,
+    input  logic [2:0]           hsize_i,
+    input  logic [2:0]           hburst_i,
+    input  logic [3:0]           hprot_i,
+    input  logic [ADDR_W-1:0]    haddr_i,
+    input  logic [DATA_W-1:0]    hwdata_i,
+    output logic [DATA_W-1:0]    hrdata_o,
+    output logic                 hreadyout_o,
+    output logic                 hresp_o,
 
-    // Interrupt Output
-    /// Active-high masked interrupt output.
-    output logic              irq_o
+    // 32-pin PIO GPIO Interface (connect to IOBUF tristates in FPGA top)
+    input  logic [NUM_GPIO-1:0]  gpio_in_i,
+    output logic [NUM_GPIO-1:0]  gpio_out_o,
+    output logic [NUM_GPIO-1:0]  gpio_oe_o,
+
+    // System Interrupt Outputs (PIO IRQ0 and IRQ1)
+    output logic [1:0]           irq_o
 );
 
-  // Internal protocol-agnostic register bus
+  // Internal pulse-and-ack register bus
   reg_req_t reg_req;
   reg_rsp_t reg_rsp;
 
-  // CSR <-> Core interconnect
-  logic              ctrl_enable;
-  logic              ctrl_sw_rst;
-  logic [DATA_W-1:0] scratch_val;
-  logic              irq_en;
-  logic              irq_clr;
-  logic              status_busy;
-  logic              irq_stat;
-  logic [15:0]       tick_count;
+  // PeakRDL passthrough response signals
+  logic        csr_stall_wr;
+  logic        csr_stall_rd;
+  logic        csr_rd_ack;
+  logic        csr_rd_err;
+  logic [31:0] csr_rd_data;
+  logic        csr_wr_ack;
+  logic        csr_wr_err;
+
+  assign reg_rsp.ack   = csr_rd_ack | csr_wr_ack;
+  assign reg_rsp.rdata = csr_rd_data;
+  assign reg_rsp.error = csr_rd_err | csr_wr_err;
+  assign reg_rsp.stall = reg_req.write ? csr_stall_wr : csr_stall_rd;
+
+  // CSR <-> Core hardware interface
+  ahb5_pio_regs__in_t  hwif_in;
+  ahb5_pio_regs__out_t hwif_out;
 
   // ---------------------------------------------------------------------------
   // AMBA 5 AHB Subordinate Adapter
@@ -89,43 +92,39 @@ module ahb5_pio_top
   );
 
   // ---------------------------------------------------------------------------
-  // Control & Status Register Bank (matches csr/ahb5_pio.rdl)
+  // PeakRDL-Generated RP2350 PIO CSR Block
   // ---------------------------------------------------------------------------
-  ahb5_pio_reg_top #(
-      .ADDR_W(ADDR_W),
-      .DATA_W(DATA_W)
-  ) u_reg_top (
-      .clk_i        (clk_i),
-      .rst_ni       (rst_ni),
-      .reg_req_i    (reg_req),
-      .reg_rsp_o    (reg_rsp),
-      .ctrl_enable_o(ctrl_enable),
-      .ctrl_sw_rst_o(ctrl_sw_rst),
-      .scratch_o    (scratch_val),
-      .irq_en_o     (irq_en),
-      .irq_clr_o    (irq_clr),
-      .status_busy_i(status_busy),
-      .irq_stat_i   (irq_stat),
-      .tick_count_i (tick_count)
+  ahb5_pio_csr u_csr (
+      .clk                 (clk_i),
+      .arst_n              (rst_ni),
+      .s_cpuif_req         (reg_req.valid),
+      .s_cpuif_req_is_wr   (reg_req.write),
+      .s_cpuif_addr        (reg_req.addr),
+      .s_cpuif_wr_data     (reg_req.wdata),
+      .s_cpuif_wr_biten    (reg_req.wbiten),
+      .s_cpuif_req_stall_wr(csr_stall_wr),
+      .s_cpuif_req_stall_rd(csr_stall_rd),
+      .s_cpuif_rd_ack      (csr_rd_ack),
+      .s_cpuif_rd_err      (csr_rd_err),
+      .s_cpuif_rd_data     (csr_rd_data),
+      .s_cpuif_wr_ack      (csr_wr_ack),
+      .s_cpuif_wr_err      (csr_wr_err),
+      .hwif_in             (hwif_in),
+      .hwif_out            (hwif_out)
   );
 
   // ---------------------------------------------------------------------------
-  // Protocol-Agnostic Core Logic
+  // Protocol-Agnostic RP2350 PIO Core
   // ---------------------------------------------------------------------------
-  ahb5_pio_core #(
-      .DATA_W(DATA_W)
-  ) u_core (
-      .clk_i        (clk_i),
-      .rst_ni       (rst_ni),
-      .ctrl_enable_i(ctrl_enable),
-      .ctrl_sw_rst_i(ctrl_sw_rst),
-      .scratch_i    (scratch_val),
-      .irq_en_i     (irq_en),
-      .irq_clr_i    (irq_clr),
-      .status_busy_o(status_busy),
-      .irq_stat_o   (irq_stat),
-      .tick_count_o (tick_count),
-      .irq_o        (irq_o)
+  ahb5_pio_core u_core (
+      .clk_i     (clk_i),
+      .rst_ni    (rst_ni),
+      .hwif_out_i(hwif_out),
+      .hwif_in_o (hwif_in),
+      .gpio_in_i (gpio_in_i),
+      .gpio_out_o(gpio_out_o),
+      .gpio_oe_o (gpio_oe_o),
+      .irq_o     (irq_o)
   );
 
 endmodule : ahb5_pio_top

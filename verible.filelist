@@ -1,10 +1,13 @@
-# Auto-discovered by verible-verilog-ls (Neovim LSP)
+# Hand-written RTL files (checked by Verible format/lint and Neovim LSP)
 rtl/ahb5_pio_pkg.sv
 rtl/prim/prim_clock_gating.sv
 rtl/prim/prim_rst_sync.sv
 rtl/prim/prim_cdc_2ff.sv
 rtl/prim/prim_sram_1p.sv
+rtl/pio_clkdiv.sv
+rtl/pio_imem.sv
+rtl/pio_fifo.sv
+rtl/pio_sm.sv
 rtl/ahb5_pio_ahb5_if.sv
-rtl/ahb5_pio_reg_top.sv
 rtl/ahb5_pio_core.sv
 rtl/ahb5_pio_top.sv

@@ -3,4 +3,5 @@
 --top ahb5_pio_top
 -Weverything
 -Wno-unused-but-set-variable
+-Wno-sign-conversion
 -f lint/sv_filelist.f

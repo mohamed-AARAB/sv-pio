@@ -2,6 +2,7 @@
 build/
 sim_build/
 results.xml
+*.result.xml
 *.fst
 *.vcd
 *.log

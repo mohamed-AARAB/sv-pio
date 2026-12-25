@@ -26,14 +26,14 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Generate CSR (PeakRDL)
+        run: ./docker/run-in-docker.sh make csr
+
       - name: Format Check (Verible)
         run: ./docker/run-in-docker.sh make fmt-check
 
       - name: Static Lint (Verilator + slang + Verible)
         run: ./docker/run-in-docker.sh make lint
-
-      - name: CSR Generation Check (PeakRDL)
-        run: ./docker/run-in-docker.sh make csr
 
       - name: Simulation Regression (cocotb + Verilator)
         run: ./docker/run-in-docker.sh make sim

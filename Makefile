@@ -7,7 +7,7 @@ SIM          ?= verilator
 WAVES        ?= 0
 DOCKER_IMAGE ?= ahb5_pio-eda:dev
 
-SV_FILES := $(shell grep -v '^\s*#' lint/sv_filelist.f | grep -v '^\s*$$')
+SV_FILES := $(shell grep -v '^\s*#' verible.filelist | grep -v '^\s*$$')
 
 ifeq ($(ENV),docker)
   RUN := ./docker/run-in-docker.sh

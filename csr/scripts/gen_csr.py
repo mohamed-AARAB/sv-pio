@@ -2,10 +2,9 @@
 """PeakRDL automation wrapper for ahb5_pio.
 
 Compiles csr/ahb5_pio.rdl into:
-  - csr/generated/rtl/       : PeakRDL SystemVerilog regblock (reference/drop-in)
+  - csr/generated/rtl/       : PeakRDL SystemVerilog regblock (ahb5_pio_csr + pkg)
   - csr/generated/include/   : C firmware header (ingested by Doxygen + Breathe)
   - csr/generated/docs/      : Markdown / HTML register map tables
-  - csr/generated/python/    : Python register model for cocotb tests
 """
 
 from __future__ import annotations
@@ -37,7 +36,6 @@ def main() -> int:
     (GEN_DIR / "rtl").mkdir(parents=True, exist_ok=True)
     (GEN_DIR / "include").mkdir(parents=True, exist_ok=True)
     (GEN_DIR / "docs").mkdir(parents=True, exist_ok=True)
-    (GEN_DIR / "python").mkdir(parents=True, exist_ok=True)
 
     run_step(
         [
@@ -48,6 +46,16 @@ def main() -> int:
             str(GEN_DIR / "rtl"),
             "--cpuif",
             "passthrough",
+            "--module-name",
+            "ahb5_pio_csr",
+            "--package-name",
+            "ahb5_pio_csr_pkg",
+            "--default-reset",
+            "arst_n",
+            "--addr-width",
+            "12",
+            "--err-if-bad-addr",
+            "--hwif-report",
         ],
         "SystemVerilog regblock",
     )
