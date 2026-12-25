@@ -1,0 +1,23 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+
+  - repo: local
+    hooks:
+      - id: verible-format
+        name: Verible SystemVerilog Format Check
+        entry: bash -c 'command -v verible-verilog-format >/dev/null && verible-verilog-format --verify --flagfile=lint/verible_format.flags "$@" || echo "verible-verilog-format not installed locally; run make ENV=docker fmt-check"' --
+        language: system
+        files: '\.sv$'
+
+      - id: verible-lint
+        name: Verible SystemVerilog Lint
+        entry: bash -c 'command -v verible-verilog-lint >/dev/null && verible-verilog-lint --rules_config=lint/verible.rules "$@" || echo "verible-verilog-lint not installed locally; run make ENV=docker lint"' --
+        language: system
+        files: '\.sv$'

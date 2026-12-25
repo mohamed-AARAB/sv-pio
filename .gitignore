@@ -1,0 +1,23 @@
+# Build & simulation artifacts
+build/
+sim_build/
+results.xml
+*.fst
+*.vcd
+*.log
+
+# Generated CSR & docs output
+csr/generated/
+docs/source/_static/diagrams/*.svg
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Editors (Neovim / Vim)
+*.swp
+*.swo
+*~
+.DS_Store

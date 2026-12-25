@@ -1,0 +1,23 @@
+# Verible style lint rules for ahb5_pio
+# Reference: https://chipsalliance.github.io/verible/verilog_lint.html
+
++line-length=length:100
++no-tabs
++no-trailing-spaces
++posix-eof
++explicit-parameter-storage-type
++forbid-consecutive-null-statements
++forbid-defparam
++generate-label
++macro-name-style
++module-filename
++package-filename
++parameter-name-style=localparam_style:ALL_CAPS;parameter_style:ALL_CAPS
++port-name-suffix
++proper-parameter-declaration
++struct-union-name-style
++enum-name-style
++unpacked-dimensions-range-ordering
++packed-dimensions-range-ordering
+-always-comb-blocking
+-explicit-function-lifetime

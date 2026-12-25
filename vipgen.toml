@@ -1,0 +1,26 @@
+# vipgen IP configuration file
+name = "ahb5_pio"
+vendor = "moha"
+library = "moha"
+version = "0.1.0"
+description = "AHB5 pio peripheral IP block for FPGA and ASIC"
+author = "Mohamed AARAB"
+license = "MIT"
+bus = "ahb5"
+addr_width = 12
+data_width = 32
+reset_kind = "async_low"
+include_csr = true
+include_primitives = true
+include_formal = true
+include_docs = true
+include_docker = true
+include_ci = true
+asic_pdk = "sky130A"
+clock_period_ns = 5.0
+
+[ahb5]
+enable_hnonsec = false
+enable_byte_strobe = true
+enable_wait_states = true
+enable_error_resp = true

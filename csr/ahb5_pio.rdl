@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: MIT
+// SystemRDL 2.0 Register Map for ahb5_pio
+// Regenerate SV / C headers / Docs / Python regmodel via: `make csr`
+
+addrmap ahb5_pio_regs {
+    name = "ahb5_pio Control and Status Registers";
+    desc = "AHB5 pio peripheral IP block for FPGA and ASIC";
+
+    default regwidth = 32;
+    default accesswidth = 32;
+    default sw = rw;
+    default hw = r;
+
+    reg {
+        name = "IP Identification";
+        desc = "Read-only fixed IP identification tag.";
+        field {
+            sw = r;
+            hw = na;
+        } ID[31:0] = 32'h56495001;
+    } ID @ 0x00;
+
+    reg {
+        name = "IP Version";
+        desc = "Read-only semantic version {major[7:0], minor[7:0], patch[15:0]}.";
+        field {
+            sw = r;
+            hw = na;
+        } PATCH[15:0] = 16'h0000;
+        field {
+            sw = r;
+            hw = na;
+        } MINOR[23:16] = 8'h01;
+        field {
+            sw = r;
+            hw = na;
+        } MAJOR[31:24] = 8'h00;
+    } VERSION @ 0x04;
+
+    reg {
+        name = "Control Register";
+        desc = "Global control bits for ahb5_pio_core.";
+        field {
+            desc = "Enable core operation.";
+            sw = rw;
+            hw = r;
+        } ENABLE[0:0] = 1'b0;
+        field {
+            desc = "Self-clearing software reset pulse.";
+            sw = w;
+            hw = r;
+            singlepulse;
+        } SW_RST[1:1] = 1'b0;
+    } CTRL @ 0x08;
+
+    reg {
+        name = "Status Register";
+        desc = "Live core status and activity counter.";
+        field {
+            desc = "1 when core is active.";
+            sw = r;
+            hw = w;
+        } BUSY[0:0] = 1'b0;
+        field {
+            desc = "Free-running 16-bit activity tick counter.";
+            sw = r;
+            hw = w;
+        } TICK_COUNT[31:16] = 16'h0000;
+    } STATUS @ 0x0C;
+
+    reg {
+        name = "Scratch Register";
+        desc = "General-purpose read/write register for bus & byte-strobe testing.";
+        field {
+            sw = rw;
+            hw = r;
+        } DATA[31:0] = 32'h0;
+    } SCRATCH @ 0x10;
+
+    reg {
+        name = "Interrupt Enable";
+        desc = "Mask register for ahb5_pio interrupts.";
+        field {
+            desc = "Enable tick-overflow interrupt.";
+            sw = rw;
+            hw = r;
+        } TICK_OVF_EN[0:0] = 1'b0;
+    } IRQ_EN @ 0x14;
+
+    reg {
+        name = "Interrupt Status";
+        desc = "Write-1-to-clear interrupt status register.";
+        field {
+            desc = "Tick overflow event pending (W1C).";
+            sw = rw;
+            hw = w;
+            woclr;
+        } TICK_OVF[0:0] = 1'b0;
+    } IRQ_STAT @ 0x18;
+};

@@ -1,0 +1,7 @@
+`verilator_config
+
+// Waiver file for ahb5_pio
+// Keep waivers minimal, explicit, and justified.
+
+// Allow unused informational signals explicitly sunk into `_unused_*`
+lint_off -rule UNUSEDSIGNAL -file "*" -match "*_unused_*"

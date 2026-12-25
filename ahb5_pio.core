@@ -1,0 +1,46 @@
+CAPI=2:
+name: "moha:moha:ahb5_pio:0.1.0"
+description: "AHB5 pio peripheral IP block for FPGA and ASIC"
+
+filesets:
+  rtl:
+    files:
+      - rtl/ahb5_pio_pkg.sv
+      - rtl/prim/prim_clock_gating.sv
+      - rtl/prim/prim_rst_sync.sv
+      - rtl/prim/prim_cdc_2ff.sv
+      - rtl/prim/prim_sram_1p.sv
+      - rtl/ahb5_pio_ahb5_if.sv
+      - rtl/ahb5_pio_reg_top.sv
+      - rtl/ahb5_pio_core.sv
+      - rtl/ahb5_pio_top.sv
+    file_type: systemVerilogSource
+
+  verilator_waivers:
+    files:
+      - lint/verilator.vlt
+    file_type: vlt
+
+targets:
+  default: &default
+    filesets:
+      - rtl
+    toplevel: ahb5_pio_top
+
+  lint:
+    <<: *default
+    default_tool: verilator
+    filesets_append:
+      - verilator_waivers
+    tools:
+      verilator:
+        mode: lint-only
+        verilator_options:
+          - "-Wall"
+          - "--timing"
+
+  synth:
+    <<: *default
+    default_tool: yosys
+    parameters:
+      - SYNTHESIS=true

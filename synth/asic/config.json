@@ -1,0 +1,26 @@
+{
+  "DESIGN_NAME": "ahb5_pio_top",
+  "VERILOG_FILES": [
+    "dir::../../rtl/ahb5_pio_pkg.sv",
+    "dir::../../rtl/prim/prim_clock_gating.sv",
+    "dir::../../rtl/prim/prim_rst_sync.sv",
+    "dir::../../rtl/prim/prim_cdc_2ff.sv",
+    "dir::../../rtl/prim/prim_sram_1p.sv",
+    "dir::../../rtl/ahb5_pio_ahb5_if.sv",
+    "dir::../../rtl/ahb5_pio_reg_top.sv",
+    "dir::../../rtl/ahb5_pio_core.sv",
+    "dir::../../rtl/ahb5_pio_top.sv"
+  ],
+  "VERILOG_DEFINES": [
+    "SYNTHESIS",
+    "TARGET_ASIC"
+  ],
+  "CLOCK_PORT": "clk_i",
+  "CLOCK_PERIOD": 5.0,
+  "PNR_SDC_FILE": "dir::ahb5_pio.sdc",
+  "SIGNOFF_SDC_FILE": "dir::ahb5_pio.sdc",
+  "PDK": "sky130A",
+  "FP_SIZING": "relative",
+  "FP_CORE_UTIL": 45,
+  "PL_TARGET_DENSITY_PCT": 55
+}

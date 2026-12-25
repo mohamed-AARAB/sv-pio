@@ -1,0 +1,10 @@
+.git
+.gitignore
+build/
+docs/source/_static/diagrams/*.svg
+csr/generated/
+*.fst
+*.vcd
+__pycache__/
+*.pyc
+.pytest_cache/

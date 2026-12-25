@@ -1,0 +1,54 @@
+name: "ahb5_pio CI"
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  eda-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build minimal EDA dev image (cached)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: dev
+          load: true
+          tags: ahb5_pio-eda:dev
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Format Check (Verible)
+        run: ./docker/run-in-docker.sh make fmt-check
+
+      - name: Static Lint (Verilator + slang + Verible)
+        run: ./docker/run-in-docker.sh make lint
+
+      - name: CSR Generation Check (PeakRDL)
+        run: ./docker/run-in-docker.sh make csr
+
+      - name: Simulation Regression (cocotb + Verilator)
+        run: ./docker/run-in-docker.sh make sim
+
+      - name: Formal Verification (SymbiYosys + Z3)
+        run: ./docker/run-in-docker.sh make formal
+
+      - name: Generic Synthesis & Loop Check (Yosys + yosys-slang)
+        run: ./docker/run-in-docker.sh make synth
+
+      - name: Build Datasheet (Doxygen + Symbolator + WaveDrom + Sphinx)
+        run: ./docker/run-in-docker.sh make docs
+
+      - name: Upload HTML Docs Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ahb5_pio-docs
+          path: build/docs/html

@@ -1,0 +1,25 @@
+# Doxygen configuration for ahb5_pio (XML output consumed by Sphinx + Breathe)
+
+PROJECT_NAME           = "ahb5_pio"
+PROJECT_NUMBER         = "0.1.0"
+PROJECT_BRIEF          = "AHB5 pio peripheral IP block for FPGA and ASIC"
+OUTPUT_DIRECTORY       = build/docs/doxygen
+
+INPUT                  = rtl csr/generated/include
+FILE_PATTERNS          = *.sv *.h
+RECURSIVE              = YES
+EXTENSION_MAPPING      = sv=C++
+FILTER_PATTERNS        = *.sv="python3 docs/filters/sv_doxy_filter.py"
+
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+JAVADOC_AUTOBRIEF      = YES
+QT_AUTOBRIEF           = YES
+WARN_IF_UNDOCUMENTED   = NO
+
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+XML_PROGRAMLISTING     = NO
+QUIET                  = YES

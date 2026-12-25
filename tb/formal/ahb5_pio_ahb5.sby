@@ -1,0 +1,23 @@
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+prove: mode prove
+prove: depth 12
+cover: mode cover
+cover: depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read_slang -DFORMAL ahb5_pio_pkg.sv ahb5_pio_ahb5_if.sv --top ahb5_pio_ahb5_if
+prep -top ahb5_pio_ahb5_if
+
+[files]
+rtl/ahb5_pio_pkg.sv
+rtl/ahb5_pio_ahb5_if.sv

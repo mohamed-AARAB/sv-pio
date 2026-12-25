@@ -1,0 +1,7 @@
+# Editor-agnostic svls configuration (works out of the box with Neovim nvim-lspconfig)
+[verilog]
+include_paths = ["rtl", "rtl/prim"]
+defines = []
+
+[option]
+linter = true
