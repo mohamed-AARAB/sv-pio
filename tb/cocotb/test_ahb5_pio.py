@@ -357,6 +357,14 @@ async def test_fifo_autopull_autopush_and_join(dut) -> None:
     fstat = (await bfm.read(REG_FSTAT)).rdata
     assert (fstat & 1) == 1 and ((fstat >> 8) & 1) == 1
 
+    # Both FJOIN_TX=1 and FJOIN_RX=1 -> both TX and RX FIFOs are disabled
+    await bfm.write(reg_sm(0, SM_OFF_SHIFTCTRL), pack_shiftctrl(fjoin_tx=1, fjoin_rx=1))
+    await RisingEdge(dut.clk_i)
+    fstat_both = (await bfm.read(REG_FSTAT)).rdata
+    assert (fstat_both & 1) == 1 and ((fstat_both >> 8) & 1) == 1   # RXFULL & RXEMPTY
+    assert ((fstat_both >> 16) & 1) == 1 and ((fstat_both >> 24) & 1) == 1  # TXFULL & TXEMPTY
+    assert ((await bfm.read(REG_FLEVEL)).rdata & 0xFF) == 0
+
 
 # -----------------------------------------------------------------------------
 # 5. RP2350 v1 extensions: RXFIFO PUT/GET, WAIT JMPPIN, MOV PINDIRS, IN_COUNT, STATUS_IRQ
