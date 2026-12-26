@@ -38,6 +38,8 @@ module pio_sm
     // Instruction memory read port
     output logic [4:0]  pc_o,
     input  logic [15:0] imem_instr_i,
+    /// Currently active instruction (forced / EXEC / IMEM[PC]) for SMx_INSTR readback.
+    output logic [15:0] cur_instr_o,
 
     // Forced instruction execution (from SMx_INSTR write)
     input  logic        force_we_i,
@@ -157,6 +159,8 @@ module pio_sm
   // Drive RX FIFO random-access read index outside p_sm_exec to avoid a
   // combinational dependency cycle through rxf_get_data_i.
   assign rxf_get_idx_o = cur_instr.arg2[3] ? cur_instr.arg2[1:0] : y_q[1:0];
+  assign cur_instr_o   = forced_valid_q ? forced_instr_q
+                       : (exec_pending_q ? exec_instr_q : imem_instr_i);
 
   // Decode delay and side-set fields from cur_instr.delay_side[4:0].
   logic [2:0] ss_cnt_clamped;

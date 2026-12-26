@@ -46,6 +46,7 @@ module ahb5_pio_core
   logic [15:0]             imem_wdata;
   logic [NUM_SM-1:0][4:0]  sm_pc;
   logic [NUM_SM-1:0][15:0] sm_imem_instr;
+  logic [NUM_SM-1:0][15:0] sm_cur_instr;
 
   // Forced instruction execution
   logic [NUM_SM-1:0]       sm_force_we;
@@ -76,6 +77,10 @@ module ahb5_pio_core
   logic [3:0]              tx_level       [NUM_SM];
   logic [3:0]              rx_level       [NUM_SM];
   logic [NUM_SM-1:0]       tx_over, rx_under, tx_stall, rx_stall;
+
+  // FDEBUG sticky flags (per-bit W1C + simultaneous HW event set)
+  logic [NUM_SM-1:0]       fdebug_rxstall_q, fdebug_rxunder_q;
+  logic [NUM_SM-1:0]       fdebug_txover_q, fdebug_txstall_q;
 
   // IRQ flags
   logic [NUM_IRQ-1:0]      irq_flags_q, irq_flags_d;
@@ -113,7 +118,14 @@ module ahb5_pio_core
     hwif_out_i.IRQ.wr_biten._reserved_31_8,
     hwif_out_i.IRQ_FORCE.wr_data._reserved_31_8,
     hwif_out_i.IRQ_FORCE.wr_biten._reserved_31_8,
-    hwif_out_i.IRQ_FORCE.req_is_wr,
+    hwif_out_i.FDEBUG.wr_data._reserved_7_4,
+    hwif_out_i.FDEBUG.wr_data._reserved_15_12,
+    hwif_out_i.FDEBUG.wr_data._reserved_23_20,
+    hwif_out_i.FDEBUG.wr_data._reserved_31_28,
+    hwif_out_i.FDEBUG.wr_biten._reserved_7_4,
+    hwif_out_i.FDEBUG.wr_biten._reserved_15_12,
+    hwif_out_i.FDEBUG.wr_biten._reserved_23_20,
+    hwif_out_i.FDEBUG.wr_biten._reserved_31_28,
     sm_prev_set[0], sm_prev_set[1], sm_prev_set[2], sm_prev_set[3],
     sm_prev_clr[0], sm_prev_clr[1], sm_prev_clr[2], sm_prev_clr[3],
     sm_next_set[0], sm_next_set[1], sm_next_set[2], sm_next_set[3],
@@ -261,6 +273,7 @@ module ahb5_pio_core
         .cfg_i          (sm_cfg[s]),
         .pc_o           (sm_pc[s]),
         .imem_instr_i   (sm_imem_instr[s]),
+        .cur_instr_o    (sm_cur_instr[s]),
         .force_we_i     (sm_force_we[s]),
         .force_instr_i  (sm_force_instr[s]),
         .exec_stalled_o (sm_exec_stalled[s]),
@@ -307,7 +320,7 @@ module ahb5_pio_core
     cpu_w1c    = (hwif_out_i.IRQ.req && hwif_out_i.IRQ.req_is_wr)
                  ? (hwif_out_i.IRQ.wr_data.IRQ & hwif_out_i.IRQ.wr_biten.IRQ)
                  : 8'd0;
-    cpu_force  = hwif_out_i.IRQ_FORCE.req
+    cpu_force  = (hwif_out_i.IRQ_FORCE.req && hwif_out_i.IRQ_FORCE.req_is_wr)
                  ? (hwif_out_i.IRQ_FORCE.wr_data.IRQ_FORCE &
                     hwif_out_i.IRQ_FORCE.wr_biten.IRQ_FORCE)
                  : 8'd0;
@@ -320,6 +333,30 @@ module ahb5_pio_core
       irq_flags_q <= 8'd0;
     end else begin
       irq_flags_q <= irq_flags_d;
+    end
+  end
+
+  // ---------------------------------------------------------------------------
+  // FDEBUG sticky flags: exact per-bit W1C + simultaneous HW event preservation
+  // ---------------------------------------------------------------------------
+  logic fdbg_wr;
+  assign fdbg_wr = hwif_out_i.FDEBUG.req && hwif_out_i.FDEBUG.req_is_wr;
+
+  always_ff @(posedge clk_i or negedge rst_ni) begin : p_fdebug_seq
+    if (!rst_ni) begin
+      fdebug_rxstall_q <= '0;
+      fdebug_rxunder_q <= '0;
+      fdebug_txover_q  <= '0;
+      fdebug_txstall_q <= '0;
+    end else begin
+      fdebug_rxstall_q <= (fdebug_rxstall_q & ~(fdbg_wr ? (hwif_out_i.FDEBUG.wr_data.RXSTALL &
+                           hwif_out_i.FDEBUG.wr_biten.RXSTALL) : 4'd0)) | rx_stall;
+      fdebug_rxunder_q <= (fdebug_rxunder_q & ~(fdbg_wr ? (hwif_out_i.FDEBUG.wr_data.RXUNDER &
+                           hwif_out_i.FDEBUG.wr_biten.RXUNDER) : 4'd0)) | rx_under;
+      fdebug_txover_q  <= (fdebug_txover_q  & ~(fdbg_wr ? (hwif_out_i.FDEBUG.wr_data.TXOVER  &
+                           hwif_out_i.FDEBUG.wr_biten.TXOVER)  : 4'd0)) | tx_over;
+      fdebug_txstall_q <= (fdebug_txstall_q & ~(fdbg_wr ? (hwif_out_i.FDEBUG.wr_data.TXSTALL &
+                           hwif_out_i.FDEBUG.wr_biten.TXSTALL) : 4'd0)) | tx_stall;
     end
   end
 
@@ -358,13 +395,32 @@ module ahb5_pio_core
   assign gpio_oe_o  = pad_oe_q;
 
   // Decode CPU -> core write/read strobes outside p_csr_hwif so Verilator does
-  // not see a false combinational loop through SM stall outputs.
+  // not see a false combinational loop through SM stall or FIFO readback outputs.
   for (genvar s = 0; s < NUM_SM; s++) begin : gen_csr_dec
-    assign cpu_tx_push[s]    = hwif_out_i.TXF[s].req;
+    assign cpu_tx_push[s]    = hwif_out_i.TXF[s].req && hwif_out_i.TXF[s].req_is_wr;
     assign cpu_tx_wdata[s]   = hwif_out_i.TXF[s].wr_data.DATA;
-    assign cpu_rx_pop[s]     = hwif_out_i.RXF[s].req;
+    assign cpu_rx_pop[s]     = hwif_out_i.RXF[s].req && !hwif_out_i.RXF[s].req_is_wr;
     assign sm_force_we[s]    = hwif_out_i.SM[s].INSTR.req && hwif_out_i.SM[s].INSTR.req_is_wr;
     assign sm_force_instr[s] = hwif_out_i.SM[s].INSTR.wr_data.INSTR;
+  end
+
+  always_comb begin : p_putget_dec
+    for (int unsigned s = 0; s < NUM_SM; s++) begin
+      cpu_pg_we[s]     = 1'b0;
+      cpu_pg_idx[s]    = 2'd0;
+      cpu_pg_wdata[s]  = 32'd0;
+      cpu_pg_wbiten[s] = 32'd0;
+      for (int unsigned e = 0; e < FIFO_DEPTH; e++) begin
+        if (hwif_out_i.RXF_PUTGET[s*4+e].req) begin
+          cpu_pg_idx[s] = 2'(e);
+          if (hwif_out_i.RXF_PUTGET[s*4+e].req_is_wr) begin
+            cpu_pg_we[s]     = 1'b1;
+            cpu_pg_wdata[s]  = hwif_out_i.RXF_PUTGET[s*4+e].wr_data.DATA;
+            cpu_pg_wbiten[s] = hwif_out_i.RXF_PUTGET[s*4+e].wr_biten.DATA;
+          end
+        end
+      end
+    end
   end
 
   // ---------------------------------------------------------------------------
@@ -386,15 +442,18 @@ module ahb5_pio_core
     hwif_in_o.FSTAT.TXFULL.next  = tx_full;
     hwif_in_o.FSTAT.TXEMPTY.next = tx_empty;
 
-    // FDEBUG (OR hardware events into sticky flags)
-    hwif_in_o.FDEBUG.RXSTALL.next = hwif_out_i.FDEBUG.RXSTALL.value | rx_stall;
-    hwif_in_o.FDEBUG.RXSTALL.we   = |rx_stall;
-    hwif_in_o.FDEBUG.RXUNDER.next = hwif_out_i.FDEBUG.RXUNDER.value | rx_under;
-    hwif_in_o.FDEBUG.RXUNDER.we   = |rx_under;
-    hwif_in_o.FDEBUG.TXOVER.next  = hwif_out_i.FDEBUG.TXOVER.value  | tx_over;
-    hwif_in_o.FDEBUG.TXOVER.we    = |tx_over;
-    hwif_in_o.FDEBUG.TXSTALL.next = hwif_out_i.FDEBUG.TXSTALL.value | tx_stall;
-    hwif_in_o.FDEBUG.TXSTALL.we   = |tx_stall;
+    // External FDEBUG (per-bit W1C + simultaneous HW event set)
+    hwif_in_o.FDEBUG.rd_ack                  =
+        hwif_out_i.FDEBUG.req && !hwif_out_i.FDEBUG.req_is_wr;
+    hwif_in_o.FDEBUG.wr_ack                  = hwif_out_i.FDEBUG.req && hwif_out_i.FDEBUG.req_is_wr;
+    hwif_in_o.FDEBUG.rd_data.RXSTALL         = fdebug_rxstall_q;
+    hwif_in_o.FDEBUG.rd_data.RXUNDER         = fdebug_rxunder_q;
+    hwif_in_o.FDEBUG.rd_data.TXOVER          = fdebug_txover_q;
+    hwif_in_o.FDEBUG.rd_data.TXSTALL         = fdebug_txstall_q;
+    hwif_in_o.FDEBUG.rd_data._reserved_7_4   = 4'd0;
+    hwif_in_o.FDEBUG.rd_data._reserved_15_12 = 4'd0;
+    hwif_in_o.FDEBUG.rd_data._reserved_23_20 = 4'd0;
+    hwif_in_o.FDEBUG.rd_data._reserved_31_28 = 4'd0;
 
     // FLEVEL
     hwif_in_o.FLEVEL.TX0.next = tx_level[0];
@@ -431,7 +490,7 @@ module ahb5_pio_core
     imem_wdata = 16'd0;
     for (int unsigned i = 0; i < IMEM_DEPTH; i++) begin
       hwif_in_o.INSTR_MEM[i].wr_ack = hwif_out_i.INSTR_MEM[i].req;
-      if (hwif_out_i.INSTR_MEM[i].req) begin
+      if (hwif_out_i.INSTR_MEM[i].req && hwif_out_i.INSTR_MEM[i].req_is_wr) begin
         imem_we    = 1'b1;
         imem_waddr = 5'(i);
         imem_wdata = hwif_out_i.INSTR_MEM[i].wr_data.INSTR_MEM;
@@ -453,25 +512,13 @@ module ahb5_pio_core
       hwif_in_o.SM[s].INSTR.wr_ack = sm_force_we[s];
       hwif_in_o.SM[s].INSTR.rd_ack =
           hwif_out_i.SM[s].INSTR.req && !hwif_out_i.SM[s].INSTR.req_is_wr;
-      hwif_in_o.SM[s].INSTR.rd_data.INSTR          = sm_imem_instr[s];
+      hwif_in_o.SM[s].INSTR.rd_data.INSTR          = sm_cur_instr[s];
       hwif_in_o.SM[s].INSTR.rd_data._reserved_31_16 = 16'd0;
     end
 
-    // External RXF_PUTGET[0..15] (SM = idx[3:2], entry = idx[1:0])
+    // External RXF_PUTGET[0..15] readback & acks (request decode is in p_putget_dec)
     for (int unsigned s = 0; s < NUM_SM; s++) begin
-      cpu_pg_we[s]     = 1'b0;
-      cpu_pg_idx[s]    = 2'd0;
-      cpu_pg_wdata[s]  = 32'd0;
-      cpu_pg_wbiten[s] = 32'd0;
       for (int unsigned e = 0; e < FIFO_DEPTH; e++) begin
-        if (hwif_out_i.RXF_PUTGET[s*4+e].req) begin
-          cpu_pg_idx[s] = 2'(e);
-          if (hwif_out_i.RXF_PUTGET[s*4+e].req_is_wr) begin
-            cpu_pg_we[s]     = 1'b1;
-            cpu_pg_wdata[s]  = hwif_out_i.RXF_PUTGET[s*4+e].wr_data.DATA;
-            cpu_pg_wbiten[s] = hwif_out_i.RXF_PUTGET[s*4+e].wr_biten.DATA;
-          end
-        end
         hwif_in_o.RXF_PUTGET[s*4+e].wr_ack =
             hwif_out_i.RXF_PUTGET[s*4+e].req && hwif_out_i.RXF_PUTGET[s*4+e].req_is_wr;
         hwif_in_o.RXF_PUTGET[s*4+e].rd_ack =

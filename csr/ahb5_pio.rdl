@@ -76,17 +76,16 @@ addrmap ahb5_pio_regs {
         field {} TXEMPTY[27:24] = 0xf;
     } FSTAT @ 0x004;
 
-    reg {
+    external reg {
         name = "FIFO debug register";
         desc = "Sticky flags, write 1 to clear. Set by hardware on stall/over/underflow.";
         default sw = rw;
         default hw = rw;
         default onwrite = woclr;
-        default we;
-        field { desc = "SM stalled on a full RX FIFO (blocking PUSH or autopush)."; } RXSTALL[3:0]  = 0;
-        field { desc = "RX FIFO read while empty.";                                 } RXUNDER[11:8] = 0;
-        field { desc = "TX FIFO written while full.";                                } TXOVER[19:16] = 0;
-        field { desc = "SM stalled on an empty TX FIFO (blocking PULL or autopull)."; } TXSTALL[27:24] = 0;
+        field { desc = "SM stalled on a full RX FIFO (blocking PUSH or autopush)."; } RXSTALL[3:0];
+        field { desc = "RX FIFO read while empty.";                                 } RXUNDER[11:8];
+        field { desc = "TX FIFO written while full.";                                } TXOVER[19:16];
+        field { desc = "SM stalled on an empty TX FIFO (blocking PULL or autopull)."; } TXSTALL[27:24];
     } FDEBUG @ 0x008;
 
     reg {
