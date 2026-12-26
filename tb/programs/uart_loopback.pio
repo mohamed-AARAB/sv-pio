@@ -1,0 +1,31 @@
+; SPDX-License-Identifier: MIT
+; 8N1 UART TX and RX programs (8 PIO clock cycles per bit)
+
+.program uart_tx
+.side_set 1 opt
+
+; An 8-bit character is shifted out LSB-first.
+    pull       side 1 [7]  ; Assert stop bit, or stall with line in idle state
+    set x, 7   side 0 [7]  ; Preload bit counter, assert start bit for 8 clocks
+bitloop:                   ; This loop will run 8 times (8N1 UART)
+    out pins, 1            ; Shift 1 bit from OSR to the first OUT pin
+    jmp x-- bitloop   [6]  ; Each loop iteration is 8 cycles
+
+
+.program uart_rx
+
+; 8N1 UART receiver, 8 cycles per bit, LSB-first.
+start:
+    wait 0 pin 0        ; Stall until start bit is asserted
+    set x, 7    [10]    ; Preload bit counter, then delay until halfway through
+bitloop:                ; the first data bit (12 cycles incl wait, set)
+    in pins, 1          ; Shift data bit into ISR
+    jmp x-- bitloop [6] ; Loop 8 times, each loop iteration is 8 cycles
+    jmp pin good_stop   ; Check stop bit (should be high)
+
+    irq 4 rel           ; Framing error or break: set sticky flag
+    wait 1 pin 0        ; Wait for line to return to idle state
+    jmp start           ; Do not push corrupted data
+
+good_stop:
+    push                ; Push received byte to RX FIFO

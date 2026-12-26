@@ -50,7 +50,7 @@ def test_ahb5_pio_sim() -> None:
     )
     runner.test(
         hdl_toplevel="ahb5_pio_top",
-        test_module="test_ahb5_pio",
+        test_module="test_ahb5_pio,test_pio_examples",
         test_dir=ROOT / "tb" / "cocotb",
         waves=waves,
     )

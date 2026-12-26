@@ -1,0 +1,11 @@
+; SPDX-License-Identifier: MIT
+; Full-duplex SPI Mode 0 (CPOL=0, CPHA=0), 4 cycles per bit.
+; Configure autopull and autopush for 8-bit MSB-first transfers.
+
+.program spi_cpha0
+.side_set 1
+
+.wrap_target
+    out pins, 1 side 0 [1] ; Stall here on empty TX FIFO (SCK low), drive MOSI
+    in pins, 1  side 1 [1] ; Rising edge of SCK, sample MISO
+.wrap
