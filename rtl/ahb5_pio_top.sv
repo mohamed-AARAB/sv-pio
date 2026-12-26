@@ -44,6 +44,14 @@ module ahb5_pio_top
     output logic [1:0]           irq_o
 );
 
+  // Elaboration-time parameter guards (PeakRDL CSR is 32-bit; atomic aliases need 14b addr).
+  if (DATA_W != 32) begin : gen_bad_data_w
+    $error("ahb5_pio_top: DATA_W (%0d) must be 32 (PIO is a 32-bit peripheral)", DATA_W);
+  end
+  if (ADDR_W < 14) begin : gen_bad_addr_w
+    $error("ahb5_pio_top: ADDR_W (%0d) must be >= 14 to address RP2xxx atomic aliases", ADDR_W);
+  end
+
   // Internal pulse-and-ack register bus
   reg_req_t reg_req;
   reg_rsp_t reg_rsp;
