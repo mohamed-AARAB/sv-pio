@@ -48,6 +48,14 @@ module ahb5_pio_ahb5_if
     input  reg_rsp_t          reg_rsp_i
 );
 
+  // Elaboration-time parameter guards (byte strobes assume 32b; aliases need CSR_ADDR_W+2).
+  if (DATA_W != 32) begin : gen_bad_data_w
+    $error("ahb5_pio_ahb5_if: DATA_W (%0d) must be 32", DATA_W);
+  end
+  if (ADDR_W < (CSR_ADDR_W + 2)) begin : gen_bad_addr_w
+    $error("ahb5_pio_ahb5_if: ADDR_W (%0d) must be >= %0d", ADDR_W, CSR_ADDR_W + 2);
+  end
+
   // ---------------------------------------------------------------------------
   // Local constants & types
   // ---------------------------------------------------------------------------
@@ -199,6 +207,8 @@ module ahb5_pio_ahb5_if
 
   // ---------------------------------------------------------------------------
   // Next-state & AHB5 response logic
+  //   Protocol invariant: a responder never asserts `ack` on a stalled cycle
+  //   (`!(reg_rsp_i.ack && reg_rsp_i.stall)` when `reg_req_o.valid` is high).
   // ---------------------------------------------------------------------------
   always_comb begin : p_fsm_comb
     state_d     = state_q;
