@@ -609,3 +609,100 @@ async def test_mov_ops_exec_sticky_and_restart(dut) -> None:
     await bfm.write(REG_CTRL, 1 << 4)  # SM_RESTART0
     await ClockCycles(dut.clk_i, 2)
     assert ((await bfm.read(reg_sm(0, SM_OFF_EXECCTRL))).rdata >> 31) & 1 == 0
+
+
+# -----------------------------------------------------------------------------
+# 9. Regression tests for all review-identified bugs
+# -----------------------------------------------------------------------------
+@cocotb.test()
+async def test_regression_review_bugs(dut) -> None:
+    """Directed regressions for pio_clkdiv, pio_fifo, pio_sm, and ahb5_pio_core fixes."""
+    bfm = await reset_dut(dut)
+
+    # 9a. pio_clkdiv RTL-001: div_int=0 with illegal div_frac=0x80 must NOT wrap to 1-cycle period
+    await load_program(bfm, [enc_set(0, 1), enc_set(0, 0)])
+    await bfm.write(reg_sm(0, SM_OFF_PINCTRL), pack_pinctrl(set_count=1, set_base=0))
+    await bfm.write(reg_sm(0, SM_OFF_EXECCTRL), pack_execctrl(wrap_top=1, wrap_bottom=0))
+    await bfm.write(reg_sm(0, SM_OFF_CLKDIV), (0 << 16) | (0x80 << 8))
+    await bfm.write(REG_CTRL, 0x101)  # CLKDIV_RESTART0 | SM_ENABLE0
+    await ClockCycles(dut.clk_i, 20)
+    # Only the very first instruction (PC 0 -> 1) should have executed; next tick is 65536 cycles away!
+    assert (await bfm.read(reg_sm(0, SM_OFF_ADDR))).rdata == 1
+    await bfm.write(REG_CTRL, 0)
+
+    # 9b. pio_sm RTL-001: chained OUT EXEC -> MOV EXEC -> SET PINS, 6
+    await bfm.write(reg_sm(0, SM_OFF_PINCTRL), pack_pinctrl(set_count=3, set_base=0))
+    await bfm.write(reg_sm(0, SM_OFF_EXECCTRL), pack_execctrl(wrap_top=2, wrap_bottom=2))
+    await bfm.write(reg_sm(0, SM_OFF_CLKDIV), 1 << 16)
+    await bfm.write(reg_sm(0, SM_OFF_SHIFTCTRL), pack_shiftctrl(out_shiftdir=1))
+    # Load X = encoded `SET PINS, 6` via TX FIFO -> OUT X, 16, then OUT EXEC, 16 runs `MOV EXEC, X`
+    prog_chain = [
+        enc_pull(block=True),   # 0: pull {MOV EXEC, X (hi16), SET PINS, 6 (lo16)}
+        enc_out(1, 16),         # 1: out x, 16     -> X = SET PINS, 6
+        enc_out(7, 16),         # 2: out exec, 16  -> runs MOV EXEC, X -> runs SET PINS, 6
+        enc_jmp(0, 3),          # 3: halt
+    ]
+    await load_program(bfm, prog_chain)
+    await bfm.write(reg_sm(0, SM_OFF_EXECCTRL), pack_execctrl(wrap_top=3, wrap_bottom=3))
+    word_chain = (enc_mov(4, 1) << 16) | enc_set(0, 6)
+    await bfm.write(REG_TXF0, word_chain)
+    await bfm.write(reg_sm(0, SM_OFF_INSTR), enc_jmp(0, 0))
+    await ClockCycles(dut.clk_i, 2)
+    await bfm.write(REG_CTRL, 0x101)
+    await ClockCycles(dut.clk_i, 12)
+    assert (int(dut.gpio_out_o.value) & 7) == 6, "Chained OUT EXEC -> MOV EXEC was dropped"
+    await bfm.write(REG_CTRL, 0)
+
+    # 9c. pio_sm RTL-002: SM_RESTART must suppress tx_pop_o on the restart cycle
+    await load_program(bfm, [enc_pull(block=True), enc_jmp(0, 1)])
+    await bfm.write(reg_sm(0, SM_OFF_EXECCTRL), pack_execctrl(wrap_top=1, wrap_bottom=1))
+    await bfm.write(reg_sm(0, SM_OFF_INSTR), enc_jmp(0, 0))
+    await ClockCycles(dut.clk_i, 2)
+    await bfm.write(REG_TXF0, 0x1234_5678)
+    assert ((await bfm.read(REG_FLEVEL)).rdata & 0xF) == 1
+    # Enable SM0 and assert SM_RESTART0 together: on the restart cycle itself,
+    # tx_pop_o must remain 0 and TX FIFO must stay at level 1 (next cycle PULLs it).
+    await bfm.write(REG_CTRL, (1 << 4) | 1)
+    await ReadOnly()
+    assert int(dut.u_core.sm_restart.value) & 1 == 1
+    assert int(dut.u_core.sm_tx_pop.value) & 1 == 0, "SM_RESTART leaked a TX FIFO pop"
+    await RisingEdge(dut.clk_i)
+    await bfm.write(REG_CTRL, 0)
+    # Drain TX FIFO if still non-empty
+    await bfm.write(reg_sm(0, SM_OFF_INSTR), enc_pull(block=False))
+    await ClockCycles(dut.clk_i, 2)
+
+    # 9d. ahb5_pio_core RTL-002: SMx_INSTR readback returns stalled forced instruction, not IMEM[PC]
+    forced_pull = enc_pull(block=True, side=None)
+    await load_program(bfm, [enc_nop()])
+    await bfm.write(reg_sm(0, SM_OFF_INSTR), enc_jmp(0, 0))
+    await ClockCycles(dut.clk_i, 2)
+    await bfm.write(reg_sm(0, SM_OFF_INSTR), forced_pull)  # TX FIFO is empty -> stalls!
+    await ClockCycles(dut.clk_i, 2)
+    assert (await bfm.read(reg_sm(0, SM_OFF_INSTR))).rdata == forced_pull
+    await bfm.write(REG_CTRL, 1 << 4)  # SM_RESTART0 clears stalled forced instruction
+    await ClockCycles(dut.clk_i, 2)
+    assert (await bfm.read(reg_sm(0, SM_OFF_INSTR))).rdata == enc_nop()
+
+    # 9e. ahb5_pio_core RTL-001: FDEBUG per-bit W1C preserves other SM bits
+    # Trigger TXOVER on both SM0 and SM1 by pushing 5 words into each 4-deep TX FIFO
+    for sm in (0, 1):
+        for i in range(5):
+            await bfm.write(REG_TXF0 + 4 * sm, i)
+    fdbg = (await bfm.read(REG_FDEBUG)).rdata
+    assert ((fdbg >> 16) & 0x3) == 0x3
+    # Clear only SM0 TXOVER (bit 16); SM1 TXOVER (bit 17) must remain 1
+    await bfm.write(REG_FDEBUG, 1 << 16)
+    fdbg2 = (await bfm.read(REG_FDEBUG)).rdata
+    assert ((fdbg2 >> 16) & 0x3) == 0x2
+
+    # 9f. pio_fifo RTL-001: switching FJOIN_TX (level=8) -> Normal flushes cleanly with no overflow
+    await bfm.write(REG_FDEBUG, 0xFFFF_FFFF)
+    await bfm.write(reg_sm(0, SM_OFF_SHIFTCTRL), pack_shiftctrl(fjoin_tx=1))
+    for i in range(8):
+        await bfm.write(REG_TXF0, i)
+    assert ((await bfm.read(REG_FLEVEL)).rdata & 0xF) == 8
+    await bfm.write(reg_sm(0, SM_OFF_SHIFTCTRL), pack_shiftctrl(fjoin_tx=0))
+    # Immediately check level <= 4 (flushed to 0) and no spurious TXOVER/RXUNDER
+    assert ((await bfm.read(REG_FLEVEL)).rdata & 0xF) == 0
+    assert (await bfm.read(REG_FDEBUG)).rdata == 0
