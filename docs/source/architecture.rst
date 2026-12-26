@@ -4,11 +4,13 @@ Architecture Overview
 ``ahb5_pio`` is structured around a clean separation between the external host bus
 wrapper and the internal protocol-agnostic register/core interface:
 
-1. **``ahb5_pio_ahb5_if``**: Translates external AHB5 transactions into
-   internal ``reg_req_t`` / ``reg_rsp_t`` structs defined in ``ahb5_pio_pkg``.
-2. **``ahb5_pio_reg_top``**: Implements the SystemRDL 2.0 control/status register bank
-   (``csr/ahb5_pio.rdl``) on the internal register bus.
-3. **``ahb5_pio_core``**: Implements IP functionality with zero direct coupling to AHB5.
+1. **``ahb5_pio_ahb5_if``**: Translates external AHB5 transactions (including
+   RP2xxx atomic XOR/SET/CLR aliases) into internal ``reg_req_t`` / ``reg_rsp_t``
+   structs defined in ``ahb5_pio_pkg``.
+2. **``ahb5_pio_csr``**: PeakRDL-generated RP2350 PIO v1 control/status register
+   bank (from ``csr/ahb5_pio.rdl``).
+3. **``ahb5_pio_core``**: Implements the 4-SM RP2350 PIO block (``pio_clkdiv``,
+   ``pio_imem``, ``pio_fifo``, ``pio_sm``) with zero direct coupling to AHB5.
 
 Block Diagram
 -------------
@@ -23,8 +25,26 @@ Symbolator automatically renders SVG port diagrams during ``make docs`` into
 FPGA vs. ASIC Portability
 -------------------------
 
-* **Clocking & Reset**: Single clock domain ``clk_i`` with active-low reset ``rst_ni`` (policy: ``async_low``).
-* **Primitives (``rtl/prim/``)**: Guarded by ``TARGET_ASIC`` vs. ``TARGET_FPGA`` macros for
-  clock gating (``prim_clock_gating``), reset synchronization (``prim_rst_sync``),
-  2-FF CDC (``prim_cdc_2ff``), and single-port SRAM (``prim_sram_1p``).
-* **Target Timing**: ``5.0 ns`` (``200.0 MHz``), default ASIC PDK ``sky130A``.
+* **Clocking & Reset**: Single clock domain ``clk_i`` with active-low reset
+  ``rst_ni`` (policy: ``async_low``). Per-SM clock division (``pio_clkdiv``)
+  uses a synchronous clock enable (``clk_en_o``) rather than gated/derived clocks.
+* **Primitives (``rtl/prim/``)**: Guarded by ``TARGET_ASIC`` vs. ``TARGET_FPGA``
+  macros for clock gating (``prim_clock_gating``), reset synchronization
+  (``prim_rst_sync``), 2-FF CDC (``prim_cdc_2ff``), and single-port SRAM
+  (``prim_sram_1p``).
+* **Target Timing**: Initial FPGA target ``10.0 ns`` (``100.0 MHz`` on Xilinx
+  Zynq-7000 / 7-series); default ASIC PDK ``sky130A``.
+
+Potential Upgrades & Future Notes
+---------------------------------
+
+* **FPGA Clocking via PLL / MMCM (``MMCME2_ADV`` / ``PLLE2_BASE``)**:
+  For the Zynq-7000 FPGA wrapper (``fpga/``), generate a clean, low-jitter PIO
+  system clock (e.g., 100 MHz, 125 MHz, or 150 MHz to match RP2350's native
+  ``clk_sys``) using an MMCM/PLL with ``BUFG`` routing and ``locked`` feeding
+  ``prim_rst_sync``. Keep the per-SM 16.8 fractional dividers (``pio_clkdiv``)
+  as synchronous clock enables on ``clk_i`` so all 4 SMs remain single-domain,
+  support 1..65536 dynamic division, and stay cycle-exact without CDC overhead.
+* **Multi-block PIO Chaining**: Expose ``prev_irq`` / ``next_irq`` and
+  ``CTRL.NEXTPREV_*`` ports on ``ahb5_pio_top`` when instantiating 2–3 PIO
+  blocks together (RP2350 has 3 PIO blocks).

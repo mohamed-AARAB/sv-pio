@@ -28,6 +28,11 @@ module pio_imem
     output logic [NUM_RD-1:0][15:0]       rdata_o
 );
 
+  // Elaboration-time parameter guard (VHDL analogy: assert in a generate block).
+  if ((DEPTH < 2) || ((DEPTH & (DEPTH - 1)) != 0)) begin : gen_bad_depth
+    $error("pio_imem: DEPTH (%0d) must be a power of 2 and >= 2", DEPTH);
+  end
+
   logic [15:0] mem_q [DEPTH];
 
   always_ff @(posedge clk_i or negedge rst_ni) begin : p_imem_seq

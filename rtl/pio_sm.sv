@@ -138,9 +138,9 @@ module pio_sm
   logic   do_execute;
   instr_t cur_instr;
 
-  assign run_forced = forced_valid_q;
-  assign run_exec   = !run_forced && sm_enable_i && clk_en_i && exec_pending_q;
-  assign run_normal = !run_forced && sm_enable_i && clk_en_i && !exec_pending_q &&
+  assign run_forced = !sm_restart_i && forced_valid_q;
+  assign run_exec   = !sm_restart_i && !run_forced && sm_enable_i && clk_en_i && exec_pending_q;
+  assign run_normal = !sm_restart_i && !run_forced && sm_enable_i && clk_en_i && !exec_pending_q &&
                       (delay_q == 5'd0);
   assign do_execute = run_forced || run_exec || run_normal;
 
@@ -188,7 +188,7 @@ module pio_sm
     logic        stalled;
     logic        pc_override;
     logic [4:0]  pc_target;
-    logic        suppress_delay;
+    logic        exec_set;
     logic        explicit_osr_write;
     logic [5:0]  bit_cnt;
     logic [31:0] src_val;
@@ -264,7 +264,7 @@ module pio_sm
     stalled            = 1'b0;
     pc_override        = 1'b0;
     pc_target          = 5'd0;
-    suppress_delay     = 1'b0;
+    exec_set           = 1'b0;
     explicit_osr_write = 1'b0;
     bit_cnt            = count32(cur_instr.arg2);
     src_val            = 32'd0;
@@ -280,7 +280,7 @@ module pio_sm
     wait_pol           = cur_instr.arg1[2];
     irq_mode           = irq_mode_e'(cur_instr.arg2[4:3]);
     irq_idx            = (irq_mode == IRQ_MODE_REL)
-                         ? {cur_instr.arg2[2], cur_instr.arg2[1:0] + 2'(SM_ID)}
+                         ? {cur_instr.arg2[2], 2'(cur_instr.arg2[1:0] + 2'(SM_ID))}
                          : cur_instr.arg2[2:0];
     irq_val            = 1'b0;
     st_irq_idx         = cfg_i.exec.status_n[2:0];
@@ -310,8 +310,8 @@ module pio_sm
       default: st_irq_val = irq_flags_i[st_irq_idx];
     endcase
 
-    // Start with OUT_STICKY replay if enabled (overridden by new writes below).
-    if (cfg_i.exec.out_sticky) begin
+    // Start with OUT_STICKY replay if enabled (suppressed during sm_restart_i).
+    if (!sm_restart_i && cfg_i.exec.out_sticky) begin
       pin_wr_o.out_pins = sticky_pins_q;
       pin_wr_o.out_dirs = sticky_dirs_q;
     end
@@ -498,7 +498,7 @@ module pio_sm
               OUT_EXEC: begin
                 exec_pending_d = 1'b1;
                 exec_instr_d   = out_data[15:0];
-                suppress_delay = 1'b1;
+                exec_set       = 1'b1;
               end
               default: begin end
             endcase
@@ -615,7 +615,7 @@ module pio_sm
             MOVD_EXEC: begin
               exec_pending_d = 1'b1;
               exec_instr_d   = mov_val[15:0];
-              suppress_delay = 1'b1;
+              exec_set       = 1'b1;
             end
             MOVD_PC: begin
               pc_override = 1'b1;
@@ -721,18 +721,19 @@ module pio_sm
             pc_d = pc_target;
           end
         end else if (run_exec) begin
-          // OUT/MOV EXEC instruction completed: clear exec_pending, apply delay,
+          // OUT/MOV EXEC instruction completed: clear exec_pending (unless this
+          // executed instruction itself scheduled a chained EXEC), apply delay,
           // and only update PC if this executed instruction itself jumped.
-          exec_pending_d = 1'b0;
-          if (!suppress_delay) begin
-            delay_d = instr_delay;
+          if (!exec_set) begin
+            exec_pending_d = 1'b0;
+            delay_d        = instr_delay;
           end
           if (pc_override) begin
             pc_d = pc_target;
           end
         end else begin
           // Normal instruction completed: apply delay and advance/wrap PC.
-          if (!suppress_delay) begin
+          if (!exec_set) begin
             delay_d = instr_delay;
           end
           if (pc_override) begin
@@ -744,16 +745,18 @@ module pio_sm
           end
         end
       end
-    end else if (sm_enable_i && clk_en_i && (delay_q != 5'd0)) begin
+    end else if (!sm_restart_i && sm_enable_i && clk_en_i && (delay_q != 5'd0)) begin
       // Active delay cycle: count down towards 0.
       delay_d = delay_q - 5'd1;
     end
 
     // -------------------------------------------------------------------------
-    // Background autopull: refill OSR whenever empty and TX FIFO has data
+    // Background autopull: refill OSR whenever empty and TX FIFO has data.
+    // Checks registered osr_cnt_q (OP_OUT already handles same-cycle post-OUT
+    // refill), avoiding a combinational path from IMEM decode to tx_pop_o.
     // -------------------------------------------------------------------------
-    if (sm_enable_i && clk_en_i && cfg_i.shift.autopull && !explicit_osr_write &&
-        (osr_cnt_d >= pull_thresh) && !tx_empty_i && !tx_pop_o) begin
+    if (!sm_restart_i && sm_enable_i && clk_en_i && cfg_i.shift.autopull &&
+        !explicit_osr_write && (osr_cnt_q >= pull_thresh) && !tx_empty_i && !tx_pop_o) begin
       tx_pop_o  = 1'b1;
       osr_d     = tx_rdata_i;
       osr_cnt_d = 6'd0;
