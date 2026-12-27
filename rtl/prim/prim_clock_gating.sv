@@ -3,8 +3,11 @@
 //
 /// @file prim_clock_gating.sv
 /// @brief Dual-target FPGA / ASIC integrated clock gating (ICG) wrapper.
-/// @details Define `TARGET_ASIC` to instantiate a foundry-specific ICG cell.
-///          Otherwise uses a clean behavioral/FPGA-friendly clock gating model.
+/// @details - `TARGET_FPGA`: instantiates Xilinx 7-series `BUFGCE` (glitch-free
+///            global clock buffer enable; never uses fabric latch+AND gating).
+///          - `TARGET_ASIC`: replace behavioral model with foundry ICG cell
+///            (e.g. `sky130_fd_sc_hd__dlclkp_1`) during physical implementation.
+///          - Simulation / generic default: glitch-free negative-edge latch + AND.
 
 module prim_clock_gating (
     input  logic clk_i,
@@ -13,25 +16,21 @@ module prim_clock_gating (
     output logic clk_o
 );
 
-`ifdef TARGET_ASIC
-  // Replace with foundry standard-cell ICG (e.g., sky130_fd_sc_hd__dlclkp_1)
-  logic en_latched;
+`ifdef TARGET_FPGA
+  logic _unused_test_en;
+  assign _unused_test_en = test_en_i;
 
-  // verilator lint_off LATCH
-  always_latch begin
-    if (!clk_i) begin
-      en_latched = en_i | test_en_i;
-    end
-  end
-  // verilator lint_on LATCH
-
-  assign clk_o = clk_i & en_latched;
+  BUFGCE u_bufgce (
+      .I (clk_i),
+      .CE(en_i),
+      .O (clk_o)
+  );
 `else
-  // FPGA / behavioral fallback: prefer BUFGCE on Xilinx or clock enables in RTL
+  // ASIC placeholder (swap for foundry ICG e.g. sky130_fd_sc_hd__dlclkp_1) & sim model.
   logic en_latched;
 
   // verilator lint_off LATCH
-  always_latch begin
+  always_latch begin : p_icg_latch
     if (!clk_i) begin
       en_latched = en_i | test_en_i;
     end
