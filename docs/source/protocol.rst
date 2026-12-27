@@ -77,15 +77,16 @@ The diagram below illustrates back-to-back zero-wait-state transfers: a 32-bit w
 .. wavedrom::
 
    {
+     "config": { "hscale": 2 },
      "signal": [
-       { "name": "hclk_i",      "wave": "p......" },
+       { "name": "clk_i",       "wave": "p......" },
        { "name": "hsel_i",      "wave": "01.0..." },
-       { "name": "htrans_i",    "wave": "2332...", "data": ["IDLE", "NONSEQ", "NONSEQ", "IDLE"] },
+       { "name": "htrans_i",    "wave": "2332...", "data": ["IDLE", "NSEQ", "NSEQ", "IDLE"] },
        { "name": "hwrite_i",    "wave": "010...." },
-       { "name": "hsize_i",     "wave": "x2.x...", "data": ["WORD"] },
-       { "name": "haddr_i",     "wave": "x45x...", "data": ["0x0010 (TXF0)", "0x0044 (CFGINFO)"] },
-       { "name": "hwdata_i",    "wave": "xx4x...", "data": ["0xCAFE_BABE"] },
-       { "name": "hrdata_o",    "wave": "xxx5x..", "data": ["0x1020_0404"] },
+       { "name": "hsize_i",     "wave": "x2.x...", "data": ["WORD (32b)"] },
+       { "name": "haddr_i",     "wave": "x45x...", "data": ["0x010 TXF0", "0x044 CFG"] },
+       { "name": "hwdata_i",    "wave": "xx4x...", "data": ["CAFEBABE"] },
+       { "name": "hrdata_o",    "wave": "xxx5x..", "data": ["10200404"] },
        { "name": "hreadyout_o", "wave": "1......" },
        { "name": "hresp_o",     "wave": "0......" }
      ],
@@ -102,12 +103,13 @@ The diagram below shows a 2-cycle atomic XOR write to ``CTRL`` (``0x1000`` = ``+
 .. wavedrom::
 
    {
+     "config": { "hscale": 2 },
      "signal": [
-       { "name": "hclk_i",      "wave": "p........" },
+       { "name": "clk_i",       "wave": "p........" },
        { "name": "hsel_i",      "wave": "01...0..." },
-       { "name": "htrans_i",    "wave": "23.3.2...", "data": ["IDLE", "NONSEQ", "NONSEQ", "IDLE"] },
+       { "name": "htrans_i",    "wave": "23.3.2...", "data": ["IDLE", "NSEQ", "NSEQ", "IDLE"] },
        { "name": "hwrite_i",    "wave": "01.0....." },
-       { "name": "haddr_i",     "wave": "x4.5.x...", "data": ["0x1000 (CTRL^)", "0x0FFC (UNMAP)"] },
+       { "name": "haddr_i",     "wave": "x4.5.x...", "data": ["0x1000 CTRL^", "0x0FFC UNMAP"] },
        { "name": "hwdata_i",    "wave": "xx4.x....", "data": ["0x0000_0001"] },
        { "name": "hreadyout_o", "wave": "1.0101..." },
        { "name": "hresp_o",     "wave": "0...1.0.." }
