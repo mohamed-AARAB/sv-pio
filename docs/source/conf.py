@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 project = "ahb5_pio"
 author = "Mohamed AARAB"
 release = "0.1.0"
-copyright = f"Mohamed AARAB (MIT)"
+copyright = "2026, Mohamed AARAB"
 
 extensions = [
     "breathe",

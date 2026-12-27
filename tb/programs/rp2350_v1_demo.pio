@@ -1,4 +1,5 @@
 ; SPDX-License-Identifier: MIT
+; Copyright (c) 2026 Mohamed AARAB
 ; RP2350 PIO v1 feature demonstration:
 ; - .pio_version 1
 ; - .fifo txput (direct indexed writes to rxfifo[y])

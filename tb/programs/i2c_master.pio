@@ -1,4 +1,5 @@
 ; SPDX-License-Identifier: MIT
+; Copyright (c) 2026 Mohamed AARAB
 ; Open-drain I2C master using PINDIRS:
 ;   pindir = 1 -> drive pin LOW  (GPIO OUT = 0)
 ;   pindir = 0 -> release pin HIGH (external pull-up)

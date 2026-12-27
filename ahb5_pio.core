@@ -1,6 +1,8 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Mohamed AARAB
 CAPI=2:
 name: "moha:moha:ahb5_pio:0.1.0"
-description: "AHB5 RP2350-compatible PIO peripheral IP block for FPGA and ASIC"
+description: "Independent AMBA 5 AHB subordinate peripheral compatible with the RP2350 PIO v1 ISA (FPGA & ASIC)"
 
 filesets:
   rtl:

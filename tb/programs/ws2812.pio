@@ -1,5 +1,7 @@
-; SPDX-License-Identifier: MIT
-; Standard pico-sdk WS2812B driver (autopull 24-bit MSB-first)
+; SPDX-License-Identifier: BSD-3-Clause
+; Copyright (c) 2020 Raspberry Pi (Trading) Ltd.
+; Adapted from raspberrypi/pico-examples (pio/ws2812/ws2812.pio)
+; WS2812B driver (autopull 24-bit MSB-first)
 
 .program ws2812
 .side_set 1

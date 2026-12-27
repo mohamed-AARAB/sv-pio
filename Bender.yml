@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Mohamed AARAB
 # Bender manifest for ahb5_pio (ASIC / SoC IP integration)
 package:
   name: ahb5_pio
