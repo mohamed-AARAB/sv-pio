@@ -21,6 +21,12 @@ TARGETS = [
     ROOT / "rtl" / "ahb5_pio_top.sv",
     ROOT / "rtl" / "ahb5_pio_ahb5_if.sv",
     ROOT / "rtl" / "ahb5_pio_core.sv",
+    ROOT / "rtl" / "pio_sm.sv",
+    ROOT / "rtl" / "pio_fifo.sv",
+    ROOT / "rtl" / "pio_clkdiv.sv",
+    ROOT / "rtl" / "pio_imem.sv",
+    ROOT / "fpga" / "zynq7000" / "ahb5_pio_zynq_wrapper.sv",
+    ROOT / "fpga" / "zynq7000" / "ahb5_pio_zynq_bist.sv",
 ]
 
 MODULE_RE = re.compile(r"\bmodule\s+([a-zA-Z_]\w*)\b")

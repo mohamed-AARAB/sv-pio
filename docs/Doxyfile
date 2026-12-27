@@ -2,10 +2,10 @@
 
 PROJECT_NAME           = "ahb5_pio"
 PROJECT_NUMBER         = "0.1.0"
-PROJECT_BRIEF          = "AHB5 pio peripheral IP block for FPGA and ASIC"
+PROJECT_BRIEF          = "RP2350-compatible AHB5 PIO peripheral IP block for FPGA and ASIC"
 OUTPUT_DIRECTORY       = build/docs/doxygen
 
-INPUT                  = rtl csr/generated/include
+INPUT                  = rtl fpga/zynq7000 csr/generated/include
 FILE_PATTERNS          = *.sv *.h
 RECURSIVE              = YES
 EXTENSION_MAPPING      = sv=C++
