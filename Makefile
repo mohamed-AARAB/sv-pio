@@ -33,7 +33,7 @@ help:
 	@echo "  pio-progs       Assemble tb/programs/*.pio -> build/programs/*.json via pioasm"
 	@echo "  sim             Run cocotb + Verilator verification suite (WAVES=1 for FST)"
 	@echo "  sim-waves       Run cocotb simulation with FST waveform capture"
-	@echo "  sim-sv          Run portable SV testbenches (tb_ahb5_pio_portable + tb_zynq7010_bist)"
+	@echo "  sim-sv          Run portable SV testbenches (tb_ahb5_pio_portable + tb_ahb5_pio_zynq_bist)"
 	@echo "  formal          Run SymbiYosys formal verification (bmc + prove + cover)"
 	@echo "  synth           Run Yosys + yosys-slang synthesis & area/loop check"
 	@echo "  docs            Build Doxygen + Symbolator + WaveDrom + Sphinx HTML datasheet"
@@ -107,8 +107,8 @@ sim-sv:
 	$(RUN) bash -c 'set -e; \
 	  verilator --binary --timing -Wall --assert -j 4 -Mdir build/sv_sim_portable --top-module tb_ahb5_pio_portable lint/verilator.vlt -f lint/sv_filelist.f tb/sv/tb_ahb5_pio_portable.sv; \
 	  ./build/sv_sim_portable/Vtb_ahb5_pio_portable; \
-	  verilator --binary --timing -Wall --assert -j 4 -Mdir build/sv_sim_bist --top-module tb_zynq7010_bist lint/verilator.vlt -f lint/sv_filelist.f fpga/zynq7010/ahb5_pio_hw_bist.sv fpga/zynq7010/tb_zynq7010_bist.sv; \
-	  ./build/sv_sim_bist/Vtb_zynq7010_bist'
+	  verilator --binary --timing -Wall --assert -j 4 -Mdir build/sv_sim_bist --top-module tb_ahb5_pio_zynq_bist lint/verilator.vlt -f lint/sv_filelist.f fpga/zynq7000/ahb5_pio_zynq_bist.sv fpga/zynq7000/tb_ahb5_pio_zynq_bist.sv; \
+	  ./build/sv_sim_bist/Vtb_ahb5_pio_zynq_bist'
 
 # ------------------------------------------------------------------------------
 # Formal Verification (SymbiYosys + yosys-slang + Z3)

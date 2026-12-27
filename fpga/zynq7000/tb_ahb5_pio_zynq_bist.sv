@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) Mohamed AARAB
 //
-/// @file tb_zynq7010_bist.sv
-/// @brief Portable SV testbench for ahb5_pio_hw_bist in SIM_FAST mode.
+/// @file tb_ahb5_pio_zynq_bist.sv
+/// @brief Portable SV testbench for ahb5_pio_zynq_bist in SIM_FAST mode.
 
-module tb_zynq7010_bist;
+module tb_ahb5_pio_zynq_bist;
 
   logic clk;
   logic rst_n;
@@ -18,7 +18,7 @@ module tb_zynq7010_bist;
 
   initial forever #5 clk = ~clk; // 100 MHz
 
-  ahb5_pio_hw_bist #(
+  ahb5_pio_zynq_bist #(
       .SIM_FAST(1'b1)
   ) u_bist (
       .clk_i           (clk),
@@ -71,4 +71,4 @@ module tb_zynq7010_bist;
     $finish;
   end
 
-endmodule : tb_zynq7010_bist
+endmodule : tb_ahb5_pio_zynq_bist
