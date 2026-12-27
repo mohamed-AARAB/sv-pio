@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Copyright (c) Mohamed AARAB
 //
 // Thin Verilog-2001 wrapper around ahb5_pio_zynq_wrapper.sv so Vivado IP

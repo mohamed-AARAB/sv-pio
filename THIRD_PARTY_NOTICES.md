@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This repository contains independent RTL, verification, and documentation authored by Mohamed AARAB under the MIT License (see `LICENSE`).
+This repository contains independent RTL, verification, and documentation authored by Mohamed AARAB under the Solderpad Hardware License v2.1 (`Apache-2.0 WITH SHL-2.1`; see `LICENSE` and `NOTICE`).
 
 The following testbench PIO assembly programs are adapted from `raspberrypi/pico-examples` and remain under their original BSD-3-Clause license:
 
