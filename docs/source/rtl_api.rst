@@ -162,22 +162,42 @@ Portable Hardware Primitives (``rtl/prim/``)
 Zynq-7000 FPGA Wrappers (``fpga/zynq7000/``)
 --------------------------------------------
 
-``pio_zynq_wrapper``
+``pio_zynq_ahb5_wrapper``
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. image:: _static/diagrams/pio_zynq_wrapper.svg
-   :alt: pio_zynq_wrapper block symbol
+.. image:: _static/diagrams/pio_zynq_ahb5_wrapper.svg
+   :alt: pio_zynq_ahb5_wrapper block symbol
    :align: center
 
-.. doxygenstruct:: pio_zynq_wrapper
+.. doxygenstruct:: pio_zynq_ahb5_wrapper
    :members:
 
-``pio_zynq_bist``
+``pio_zynq_ahb5_bist``
 ^^^^^^^^^^^^^^^^^^^^^^
 
-.. image:: _static/diagrams/pio_zynq_bist.svg
-   :alt: pio_zynq_bist block symbol
+.. image:: _static/diagrams/pio_zynq_ahb5_bist.svg
+   :alt: pio_zynq_ahb5_bist block symbol
    :align: center
 
-.. doxygenstruct:: pio_zynq_bist
+.. doxygenstruct:: pio_zynq_ahb5_bist
+   :members:
+
+``pio_zynq_axil_wrapper``
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. image:: _static/diagrams/pio_zynq_axil_wrapper.svg
+   :alt: pio_zynq_axil_wrapper block symbol
+   :align: center
+
+.. doxygenstruct:: pio_zynq_axil_wrapper
+   :members:
+
+``pio_zynq_axil_bist``
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. image:: _static/diagrams/pio_zynq_axil_bist.svg
+   :alt: pio_zynq_axil_bist block symbol
+   :align: center
+
+.. doxygenstruct:: pio_zynq_axil_bist
    :members:

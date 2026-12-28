@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Copyright (c) Mohamed AARAB
 //
-/// @file pio_zynq_wrapper.sv
+/// @file pio_zynq_ahb5_wrapper.sv
 /// @brief Synthesizable SystemVerilog wrapper for pio_ahb5_top targeting Zynq-7000 / generic FPGA.
 
-module pio_zynq_wrapper
+module pio_zynq_ahb5_wrapper
   import pio_pkg::*;
 #(
     parameter int unsigned NUM_PINS = 16,
@@ -117,4 +117,4 @@ module pio_zynq_wrapper
   logic _unused_ok;
   assign _unused_ok = &{1'b0, unused_gpio_out, unused_gpio_oe, s_ahb_hburst_i, s_ahb_hprot_i};
 
-endmodule : pio_zynq_wrapper
+endmodule : pio_zynq_ahb5_wrapper

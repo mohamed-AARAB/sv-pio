@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Copyright (c) Mohamed AARAB
 //
-/// @file tb_pio_zynq_bist.sv
-/// @brief Portable SV testbench for pio_zynq_bist in SIM_FAST mode.
+/// @file tb_pio_zynq_ahb5_bist.sv
+/// @brief Portable SV testbench for pio_zynq_ahb5_bist in SIM_FAST mode.
 
-module tb_pio_zynq_bist;
+module tb_pio_zynq_ahb5_bist;
 
   logic clk;
   logic rst_n;
@@ -18,7 +18,7 @@ module tb_pio_zynq_bist;
 
   initial forever #5 clk = ~clk; // 100 MHz
 
-  pio_zynq_bist #(
+  pio_zynq_ahb5_bist #(
       .SIM_FAST(1'b1)
   ) u_bist (
       .clk_i           (clk),
@@ -71,4 +71,4 @@ module tb_pio_zynq_bist;
     $finish;
   end
 
-endmodule : tb_pio_zynq_bist
+endmodule : tb_pio_zynq_ahb5_bist

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Copyright (c) Mohamed AARAB
 //
-/// @file pio_zynq_bist.sv
+/// @file pio_zynq_ahb5_bist.sv
 /// @brief Synthesizable on-chip Hardware BIST for ahb5_pio on Xilinx Zynq-7010.
 /// @details Runs an autonomous 2-phase AHB5 master FSM directly in FPGA fabric
 ///          (no CPU or JTAG required):
@@ -12,7 +12,7 @@
 ///            3. On PASS, reconfigures SM0 to drive a continuous PIO-generated
 ///               square-wave heartbeat on `pio_heartbeat_o` (GPIO0) and `pio_pmod_o`.
 
-module pio_zynq_bist #(
+module pio_zynq_ahb5_bist #(
     /// 1 = fast clock divider for simulation; 0 = visible slow toggle at 100 MHz.
     parameter bit SIM_FAST = 1'b0
 ) (
@@ -311,4 +311,4 @@ module pio_zynq_bist #(
   logic _unused_ok;
   assign _unused_ok = &{1'b0, irq, gpio_oe, gpio_out[31:4], rdata_q};
 
-endmodule : pio_zynq_bist
+endmodule : pio_zynq_ahb5_bist

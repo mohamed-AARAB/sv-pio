@@ -112,10 +112,8 @@ sim-sv:
 	$(RUN) bash -c 'set -e; \
 	  verilator --binary --timing -Wall --assert -j 4 -Mdir build/sv_sim_portable_$(BUS) --top-module tb_pio_$(BUS)_portable lint/verilator.vlt -f $(BUS_FILELIST) tb/sv/tb_pio_$(BUS)_portable.sv; \
 	  ./build/sv_sim_portable_$(BUS)/Vtb_pio_$(BUS)_portable; \
-	  if [ "$(BUS)" = "ahb5" ]; then \
-	    verilator --binary --timing -Wall --assert -j 4 -Mdir build/sv_sim_bist --top-module tb_pio_zynq_bist lint/verilator.vlt -f lint/bus_ahb5.f fpga/zynq7000/pio_zynq_bist.sv fpga/zynq7000/tb_pio_zynq_bist.sv; \
-	    ./build/sv_sim_bist/Vtb_pio_zynq_bist; \
-	  fi'
+	  verilator --binary --timing -Wall --assert -j 4 -Mdir build/sv_sim_bist_$(BUS) --top-module tb_pio_zynq_$(BUS)_bist lint/verilator.vlt -f $(BUS_FILELIST) fpga/zynq7000/pio_zynq_$(BUS)_bist.sv fpga/zynq7000/tb_pio_zynq_$(BUS)_bist.sv; \
+	  ./build/sv_sim_bist_$(BUS)/Vtb_pio_zynq_$(BUS)_bist'
 
 # ------------------------------------------------------------------------------
 # Formal Verification (SymbiYosys + yosys-slang + Z3)
