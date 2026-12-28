@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""PeakRDL automation wrapper for ahb5_pio.
+"""PeakRDL automation wrapper for pio.
 
-Compiles csr/ahb5_pio.rdl into:
-  - csr/generated/rtl/       : PeakRDL SystemVerilog regblock (ahb5_pio_csr + pkg)
+Compiles csr/pio.rdl into:
+  - csr/generated/rtl/       : PeakRDL SystemVerilog regblock (pio_csr + pkg)
   - csr/generated/include/   : C firmware header (ingested by Doxygen + Breathe)
   - csr/generated/docs/      : Markdown / HTML register map tables
 """
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RDL_FILE = ROOT / "csr" / "ahb5_pio.rdl"
+RDL_FILE = ROOT / "csr" / "pio.rdl"
 GEN_DIR = ROOT / "csr" / "generated"
 
 
@@ -47,9 +47,9 @@ def main() -> int:
             "--cpuif",
             "passthrough",
             "--module-name",
-            "ahb5_pio_csr",
+            "pio_csr",
             "--package-name",
-            "ahb5_pio_csr_pkg",
+            "pio_csr_pkg",
             "--default-reset",
             "arst_n",
             "--addr-width",
@@ -65,7 +65,7 @@ def main() -> int:
             "c-header",
             str(RDL_FILE),
             "-o",
-            str(GEN_DIR / "include" / "ahb5_pio_regs.h"),
+            str(GEN_DIR / "include" / "pio_regs.h"),
         ],
         "C firmware header (for Doxygen + Breathe)",
     )
@@ -75,7 +75,7 @@ def main() -> int:
             "markdown",
             str(RDL_FILE),
             "-o",
-            str(GEN_DIR / "docs" / "ahb5_pio_regs.md"),
+            str(GEN_DIR / "docs" / "pio_regs.md"),
         ],
         "Markdown register documentation",
     )

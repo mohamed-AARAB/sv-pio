@@ -15,9 +15,9 @@ cover: depth 20
 smtbmc z3
 
 [script]
-read_slang -DFORMAL ahb5_pio_pkg.sv ahb5_pio_ahb5_if.sv --top ahb5_pio_ahb5_if
-prep -top ahb5_pio_ahb5_if
+read_slang -DFORMAL pio_pkg.sv pio_ahb5_if.sv --top pio_ahb5_if
+prep -top pio_ahb5_if
 
 [files]
-rtl/ahb5_pio_pkg.sv
-rtl/ahb5_pio_ahb5_if.sv
+rtl/pio_pkg.sv
+rtl/bus/pio_ahb5_if.sv

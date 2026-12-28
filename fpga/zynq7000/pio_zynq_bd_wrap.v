@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Copyright (c) Mohamed AARAB
 //
-// Thin Verilog-2001 wrapper around ahb5_pio_zynq_wrapper.sv so Vivado IP
+// Thin Verilog-2001 wrapper around pio_zynq_wrapper.sv so Vivado IP
 // Integrator (Block Design `create_bd_cell -type module`) can instantiate it
 // directly (Vivado BD does not accept SystemVerilog top modules natively).
 
-module ahb5_pio_zynq_bd_wrap #(
+module pio_zynq_bd_wrap #(
     parameter integer NUM_PINS = 16,
     parameter integer ADDR_W   = 14
 ) (
@@ -27,7 +27,7 @@ module ahb5_pio_zynq_bd_wrap #(
     output wire [1:0]          irq_o
 );
 
-  ahb5_pio_zynq_wrapper #(
+  pio_zynq_wrapper #(
       .NUM_PINS(NUM_PINS),
       .ADDR_W  (ADDR_W)
   ) u_sv_wrap (

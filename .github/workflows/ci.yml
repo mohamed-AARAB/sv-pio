@@ -1,4 +1,4 @@
-name: "ahb5_pio CI"
+name: "moha:periph:pio CI"
 
 on:
   push:
@@ -36,13 +36,16 @@ jobs:
         run: ./docker/run-in-docker.sh make lint
 
       - name: Simulation Regression (cocotb + Verilator)
-        run: ./docker/run-in-docker.sh make sim
+        run: ./docker/run-in-docker.sh make sim BUS=ahb5
+
+      - name: Portable SV Testbenches (Verilator)
+        run: ./docker/run-in-docker.sh make sim-sv BUS=ahb5
 
       - name: Formal Verification (SymbiYosys + Z3)
-        run: ./docker/run-in-docker.sh make formal
+        run: ./docker/run-in-docker.sh make formal BUS=ahb5
 
       - name: Generic Synthesis & Loop Check (Yosys + yosys-slang)
-        run: ./docker/run-in-docker.sh make synth
+        run: ./docker/run-in-docker.sh make synth BUS=ahb5
 
       - name: Build Datasheet (Doxygen + Symbolator + WaveDrom + Sphinx)
         run: ./docker/run-in-docker.sh make docs

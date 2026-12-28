@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Copyright (c) Mohamed AARAB
 //
-// SystemRDL 2.0 register map for ahb5_pio.
+// SystemRDL 2.0 register map for the RP2350-compatible PIO peripheral.
 //
 // Mirrors the Raspberry Pi RP2350 PIO register map ("PIO version 1") so that
 // software written against pico-sdk `hardware/regs/pio.h` offsets can drive
@@ -16,11 +16,11 @@
 //    instruction memory, forced instruction execution, RX FIFO put/get) are
 //    declared `external`, so that the core implements their semantics.
 //  * The RP2xxx atomic aliases (+0x1000 XOR, +0x2000 SET, +0x3000 CLR) are not
-//    part of this map: they are decoded in the bus adapter and turned into
+//    part of this map: they are decoded in `pio_atomic_if` and turned into
 //    bit-enable masked writes (`wr_biten`).
 
-addrmap ahb5_pio_regs {
-    name = "ahb5_pio registers (RP2350 PIO compatible)";
+addrmap pio_regs {
+    name = "PIO registers (RP2350 PIO v1 compatible)";
     desc = "Programmable I/O block: 4 state machines, 32-instruction memory.";
 
     default regwidth    = 32;

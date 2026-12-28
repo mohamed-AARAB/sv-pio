@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 # Copyright (c) 2026 Mohamed AARAB
 CAPI=2:
-name: "moha:moha:ahb5_pio:0.1.0"
-description: "Independent AMBA 5 AHB subordinate peripheral compatible with the RP2350 PIO v1 ISA (FPGA & ASIC)"
+name: "moha:periph:pio:0.2.0"
+description: "Independent multi-bus programmable I/O peripheral compatible with the RP2350 PIO v1 ISA (FPGA & ASIC)"
 
 filesets:
-  rtl:
+  core:
     files:
-      - csr/generated/rtl/ahb5_pio_csr_pkg.sv
-      - csr/generated/rtl/ahb5_pio_csr.sv
-      - rtl/ahb5_pio_pkg.sv
+      - csr/generated/rtl/pio_csr_pkg.sv
+      - csr/generated/rtl/pio_csr.sv
+      - rtl/pio_pkg.sv
       - rtl/prim/prim_clock_gating.sv
       - rtl/prim/prim_rst_sync.sv
       - rtl/prim/prim_cdc_2ff.sv
@@ -18,9 +18,15 @@ filesets:
       - rtl/pio_imem.sv
       - rtl/pio_fifo.sv
       - rtl/pio_sm.sv
-      - rtl/ahb5_pio_ahb5_if.sv
-      - rtl/ahb5_pio_core.sv
-      - rtl/ahb5_pio_top.sv
+      - rtl/pio_core.sv
+      - rtl/pio_atomic_if.sv
+      - rtl/pio_subsys.sv
+    file_type: systemVerilogSource
+
+  bus_ahb5:
+    files:
+      - rtl/bus/pio_ahb5_if.sv
+      - rtl/bus/pio_ahb5_top.sv
     file_type: systemVerilogSource
 
   verilator_waivers:
@@ -31,10 +37,11 @@ filesets:
 targets:
   default: &default
     filesets:
-      - rtl
-    toplevel: ahb5_pio_top
+      - core
+      - bus_ahb5
+    toplevel: pio_ahb5_top
 
-  lint:
+  ahb5_lint:
     <<: *default
     default_tool: verilator
     filesets_append:
@@ -46,7 +53,7 @@ targets:
           - "-Wall"
           - "--timing"
 
-  synth:
+  ahb5_synth:
     <<: *default
     default_tool: yosys
     parameters:

@@ -1,15 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 # Copyright (c) 2026 Mohamed AARAB
-# Bender manifest for ahb5_pio (ASIC / SoC IP integration)
+# Bender manifest for moha:periph:pio (multi-bus ASIC / SoC IP integration)
 package:
-  name: ahb5_pio
+  name: pio
   authors:
     - "Mohamed AARAB"
 
 sources:
-  - csr/generated/rtl/ahb5_pio_csr_pkg.sv
-  - csr/generated/rtl/ahb5_pio_csr.sv
-  - rtl/ahb5_pio_pkg.sv
+  # Bus-agnostic PIO subsystem (CSR + core + atomic aliases + primitives)
+  - csr/generated/rtl/pio_csr_pkg.sv
+  - csr/generated/rtl/pio_csr.sv
+  - rtl/pio_pkg.sv
   - rtl/prim/prim_clock_gating.sv
   - rtl/prim/prim_rst_sync.sv
   - rtl/prim/prim_cdc_2ff.sv
@@ -18,6 +19,12 @@ sources:
   - rtl/pio_imem.sv
   - rtl/pio_fifo.sv
   - rtl/pio_sm.sv
-  - rtl/ahb5_pio_ahb5_if.sv
-  - rtl/ahb5_pio_core.sv
-  - rtl/ahb5_pio_top.sv
+  - rtl/pio_core.sv
+  - rtl/pio_atomic_if.sv
+  - rtl/pio_subsys.sv
+
+  # Bus-specific adapters & tops (select via Bender target or include all)
+  - target: ahb5
+    files:
+      - rtl/bus/pio_ahb5_if.sv
+      - rtl/bus/pio_ahb5_top.sv

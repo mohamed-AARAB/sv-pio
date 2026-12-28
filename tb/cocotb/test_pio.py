@@ -12,7 +12,9 @@ from cocotb.triggers import ClockCycles, ReadOnly, RisingEdge
 # Allow importing tb/model/pio_model.py
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
 
-from ahb5_bfm import HRESP_ERROR, HRESP_OKAY, Ahb5ManagerBFM
+from bus_bfm import RESP_ERROR as HRESP_ERROR
+from bus_bfm import RESP_OKAY as HRESP_OKAY
+from bus_bfm import make_bfm
 from pio_model import (
     ALIAS_CLR,
     ALIAS_SET,
@@ -62,7 +64,7 @@ from pio_model import (
 async def reset_dut(dut) -> Ahb5ManagerBFM:
     """Start 100 MHz clock, initialize bus & GPIOs, and apply active-low reset."""
     cocotb.start_soon(Clock(dut.clk_i, 10.0, unit="ns").start())
-    bfm = Ahb5ManagerBFM(dut)
+    bfm = make_bfm(dut)
     bfm.drive_idle()
     dut.gpio_in_i.value = 0
     dut.rst_ni.value = 0
@@ -189,9 +191,10 @@ async def test_cfginfo_and_atomic_aliases(dut) -> None:
     assert xor_res.wait_cycles >= 1  # XOR performs 2-cycle RMW
     assert (await bfm.read(REG_INPUT_SYNC_BYPASS)).rdata == 0x0000_F0FF
 
-    # Unaligned word access -> 2-cycle AHB5 ERROR response
-    err_res = await bfm.read(REG_INPUT_SYNC_BYPASS + 1, size=2)
-    assert err_res.resp == HRESP_ERROR
+    # Unaligned word access -> 2-cycle AHB5 ERROR response (AHB5 HSIZE check)
+    if bfm.bus_name == "ahb5":
+        err_res = await bfm.read(REG_INPUT_SYNC_BYPASS + 1, size=2)
+        assert err_res.resp == HRESP_ERROR
 
     # Unmapped CSR address -> 2-cycle AHB5 ERROR response
     bad_addr = await bfm.read(0x3FC)
@@ -616,7 +619,7 @@ async def test_mov_ops_exec_sticky_and_restart(dut) -> None:
 # -----------------------------------------------------------------------------
 @cocotb.test()
 async def test_regression_review_bugs(dut) -> None:
-    """Directed regressions for pio_clkdiv, pio_fifo, pio_sm, and ahb5_pio_core fixes."""
+    """Directed regressions for pio_clkdiv, pio_fifo, pio_sm, and pio_core fixes."""
     bfm = await reset_dut(dut)
 
     # 9a. pio_clkdiv RTL-001: div_int=0 with illegal div_frac=0x80 must NOT wrap to 1-cycle period
@@ -664,8 +667,8 @@ async def test_regression_review_bugs(dut) -> None:
     # tx_pop_o must remain 0 and TX FIFO must stay at level 1 (next cycle PULLs it).
     await bfm.write(REG_CTRL, (1 << 4) | 1)
     await ReadOnly()
-    assert int(dut.u_core.sm_restart.value) & 1 == 1
-    assert int(dut.u_core.sm_tx_pop.value) & 1 == 0, "SM_RESTART leaked a TX FIFO pop"
+    assert int(dut.u_subsys.u_core.sm_restart.value) & 1 == 1
+    assert int(dut.u_subsys.u_core.sm_tx_pop.value) & 1 == 0, "SM_RESTART leaked a TX FIFO pop"
     await RisingEdge(dut.clk_i)
     await bfm.write(REG_CTRL, 0)
     # Drain TX FIFO if still non-empty

@@ -2,7 +2,7 @@
 AMBA 5 AHB Subordinate Bus Protocol
 ===================================
 
-``ahb5_pio_ahb5_if`` implements a compliant **AMBA 5 AHB** (and AHB-Lite backward-compatible) subordinate interface bridging the system bus to the PeakRDL CSR block and PIO core.
+``pio_ahb5_if`` implements a compliant **AMBA 5 AHB** (and AHB-Lite backward-compatible) subordinate interface bridging the system bus to the PeakRDL CSR block and PIO core.
 
 Bus Interface Specification
 ---------------------------

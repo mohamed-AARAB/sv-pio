@@ -1,13 +1,13 @@
 # vipgen IP configuration file
-name = "ahb5_pio"
+name = "pio"
 vendor = "moha"
-library = "moha"
-version = "0.1.0"
-description = "AHB5 pio peripheral IP block for FPGA and ASIC"
+library = "periph"
+version = "0.2.0"
+description = "Multi-bus RP2350-compatible PIO peripheral IP block for FPGA and ASIC"
 author = "Mohamed AARAB"
 license = "Apache-2.0 WITH SHL-2.1"
 bus = "ahb5"
-addr_width = 12
+addr_width = 14
 data_width = 32
 reset_kind = "async_low"
 include_csr = true

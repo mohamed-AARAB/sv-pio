@@ -1,16 +1,16 @@
 `verilator_config
 
-// Waiver file for ahb5_pio
+// Waiver file for moha:periph:pio
 // Keep waivers minimal, explicit, and justified.
 
 // Allow unused informational signals explicitly sunk into `_unused_*`
 lint_off -rule UNUSEDSIGNAL -file "*" -match "*_unused_*"
 
 // PeakRDL-regblock generated CSR files: waive generator-emitted style/struct notices
-lint_off -rule GENUNNAMED -file "*ahb5_pio_csr*.sv"
-lint_off -rule MULTIDRIVEN -file "*ahb5_pio_csr*.sv"
-lint_off -rule UNUSEDSIGNAL -file "*ahb5_pio_csr*.sv"
-lint_off -rule UNUSEDPARAM -file "*ahb5_pio_csr*.sv"
-lint_off -rule WIDTHEXPAND -file "*ahb5_pio_csr*.sv"
-lint_off -rule WIDTHTRUNC -file "*ahb5_pio_csr*.sv"
-lint_off -rule CASEINCOMPLETE -file "*ahb5_pio_csr*.sv"
+lint_off -rule GENUNNAMED -file "*pio_csr*.sv"
+lint_off -rule MULTIDRIVEN -file "*pio_csr*.sv"
+lint_off -rule UNUSEDSIGNAL -file "*pio_csr*.sv"
+lint_off -rule UNUSEDPARAM -file "*pio_csr*.sv"
+lint_off -rule WIDTHEXPAND -file "*pio_csr*.sv"
+lint_off -rule WIDTHTRUNC -file "*pio_csr*.sv"
+lint_off -rule CASEINCOMPLETE -file "*pio_csr*.sv"

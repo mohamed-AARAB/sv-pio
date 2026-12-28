@@ -9,10 +9,10 @@
 ///          Block RAM only offers 2 synchronous read ports and would not fit.
 
 module pio_imem
-  import ahb5_pio_pkg::*;
+  import pio_pkg::*;
 #(
-    parameter int unsigned DEPTH  = ahb5_pio_pkg::IMEM_DEPTH,
-    parameter int unsigned NUM_RD = ahb5_pio_pkg::NUM_SM,
+    parameter int unsigned DEPTH  = pio_pkg::IMEM_DEPTH,
+    parameter int unsigned NUM_RD = pio_pkg::NUM_SM,
     parameter int unsigned ADDR_W = $clog2(DEPTH)
 ) (
     input  logic                     clk_i,

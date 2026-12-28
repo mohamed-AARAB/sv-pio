@@ -5,13 +5,13 @@ All Zynq-7000 FPGA targets (defaulting to **Zynq-7010** `xc7z010clg400-1`, overr
 ## Files
 | File | Role |
 | :--- | :--- |
-| `ahb5_pio_zynq_bist.sv` | **Flow 1 (On-Chip Hardware BIST):** Autonomous 2-phase AHB5 FSM testing `DBG_CFGINFO` + TX→RX PIO loopback, then running a live PIO LED/PMOD heartbeat (no CPU or JTAG needed). |
-| `tb_ahb5_pio_zynq_bist.sv` | Portable SV testbench for `ahb5_pio_zynq_bist` (`SIM_FAST=1`, runs in Verilator and Vivado `xsim`). |
-| `ahb5_pio_zynq_bist.xdc` | 100 MHz constraints + pinout template for BIST LEDs & PMOD outputs. |
+| `pio_zynq_bist.sv` | **Flow 1 (On-Chip Hardware BIST):** Autonomous 2-phase AHB5 FSM testing `DBG_CFGINFO` + TX→RX PIO loopback, then running a live PIO LED/PMOD heartbeat (no CPU or JTAG needed). |
+| `tb_pio_zynq_bist.sv` | Portable SV testbench for `pio_zynq_bist` (`SIM_FAST=1`, runs in Verilator and Vivado `xsim`). |
+| `pio_zynq_bist.xdc` | 100 MHz constraints + pinout template for BIST LEDs & PMOD outputs. |
 | `create_bist_proj.tcl` | Creates the Vivado BIST project (also adds `tb/sv/tb_ahb5_pio_portable.sv` to `sim_1`). |
-| `ahb5_pio_zynq_wrapper.sv` | **Flow 2 (JTAG-to-AXI / Zynq PS):** AHB-Lite subordinate wrapper with `prim_rst_sync` + 7-series `IOBUF` tristates. |
-| `ahb5_pio_zynq_bd_wrap.v` | Thin Verilog-2001 stub so Vivado Block Design can instantiate the SV wrapper. |
-| `ahb5_pio_zynq_jtag.xdc` | 100 MHz constraints + pinout template for 16 bidirectional PIO GPIOs. |
+| `pio_zynq_wrapper.sv` | **Flow 2 (JTAG-to-AXI / Zynq PS):** AHB-Lite subordinate wrapper with `prim_rst_sync` + 7-series `IOBUF` tristates. |
+| `pio_zynq_bd_wrap.v` | Thin Verilog-2001 stub so Vivado Block Design can instantiate the SV wrapper. |
+| `pio_zynq_jtag.xdc` | 100 MHz constraints + pinout template for 16 bidirectional PIO GPIOs. |
 | `create_jtag_proj.tcl` | Builds a wired Vivado Block Design (`clk_wiz` + `jtag_axi` → `axi_ahblite_bridge` at `0x4000_0000` → PIO). |
 | `run_jtag_demo.tcl` | Vivado Hardware Manager script that verifies `DBG_CFGINFO` and starts a live PIO square wave on `pio_gpio_io[0]`. |
 

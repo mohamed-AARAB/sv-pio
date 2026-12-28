@@ -22,7 +22,7 @@
 ///            next SM clock enable without advancing PC a second time).
 
 module pio_sm
-  import ahb5_pio_pkg::*;
+  import pio_pkg::*;
 #(
     parameter int unsigned SM_ID = 0
 ) (

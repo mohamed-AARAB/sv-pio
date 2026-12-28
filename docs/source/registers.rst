@@ -2,7 +2,7 @@
 CSR & Register Map Reference
 ============================
 
-The ``ahb5_pio`` register map is defined in SystemRDL 2.0 (``csr/ahb5_pio.rdl``) and mirrors the Raspberry Pi RP2350 PIO register layout (``hardware/regs/pio.h``) so existing ``pico-sdk`` drivers and offsets work unmodified.
+The ``ahb5_pio`` register map is defined in SystemRDL 2.0 (``csr/pio.rdl``) and mirrors the Raspberry Pi RP2350 PIO register layout (``hardware/regs/pio.h``) so existing ``pico-sdk`` drivers and offsets work unmodified.
 
 Atomic Alias Regions
 --------------------
@@ -190,7 +190,7 @@ Register Map Summary
 Regenerating PeakRDL Artifacts
 ------------------------------
 
-The SystemVerilog register block, C header definitions, and standalone interactive HTML register documentation are generated directly from ``csr/ahb5_pio.rdl`` using PeakRDL:
+The SystemVerilog register block, C header definitions, and standalone interactive HTML register documentation are generated directly from ``csr/pio.rdl`` using PeakRDL:
 
 .. code-block:: bash
 

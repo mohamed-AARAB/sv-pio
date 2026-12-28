@@ -16,7 +16,8 @@ PROG_DIR = ROOT / "build" / "programs"
 sys.path.insert(0, str(ROOT / "tb" / "model"))
 sys.path.insert(0, str(ROOT / "tb" / "cocotb" / "monitors"))
 
-from ahb5_bfm import HRESP_OKAY, Ahb5ManagerBFM
+from bus_bfm import RESP_OKAY as HRESP_OKAY
+from bus_bfm import make_bfm
 from pio_model import (
     REG_CTRL,
     REG_FLEVEL,
@@ -74,7 +75,7 @@ async def write_program(bfm: Ahb5ManagerBFM, prog: dict, origin: int = 0) -> tup
 
 async def reset_dut(dut) -> Ahb5ManagerBFM:
     cocotb.start_soon(Clock(dut.clk_i, 10.0, unit="ns").start())
-    bfm = Ahb5ManagerBFM(dut)
+    bfm = make_bfm(dut)
     bfm.drive_idle()
     dut.gpio_in_i.value = 0
     dut.rst_ni.value = 0

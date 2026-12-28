@@ -2,7 +2,7 @@
 ahb5_pio Hardware IP Datasheet
 ==============================
 
-**VLNV:** ``moha:moha:ahb5_pio:0.1.0`` | **Bus:** AMBA® 5 AHB (32b data / 14b addr) | **ISA:** RP2350-compatible PIO v1 | **License:** Apache-2.0 WITH SHL-2.1
+**VLNV:** ``moha:periph:pio:0.2.0`` | **Bus:** AMBA® 5 AHB (32b data / 14b addr) | **ISA:** RP2350-compatible PIO v1 | **License:** Apache-2.0 WITH SHL-2.1
 
 ``ahb5_pio`` is an independent, clean-room, open-source SystemVerilog implementation of a peripheral compatible with the Programmable I/O (**PIO version 1**) instruction set and register interface documented for the Raspberry Pi® RP2350 microcontroller, wrapped with an AMBA® 5 AHB subordinate interface and PeakRDL-generated Control and Status Registers (CSRs). It is designed for deterministic, cycle-accurate I/O protocol synthesis across both FPGA and ASIC targets.
 

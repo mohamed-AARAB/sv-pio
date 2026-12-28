@@ -1,5 +1,5 @@
 # Hand-written RTL files (checked by Verible format/lint and Neovim LSP)
-rtl/ahb5_pio_pkg.sv
+rtl/pio_pkg.sv
 rtl/prim/prim_clock_gating.sv
 rtl/prim/prim_rst_sync.sv
 rtl/prim/prim_cdc_2ff.sv
@@ -8,6 +8,8 @@ rtl/pio_clkdiv.sv
 rtl/pio_imem.sv
 rtl/pio_fifo.sv
 rtl/pio_sm.sv
-rtl/ahb5_pio_ahb5_if.sv
-rtl/ahb5_pio_core.sv
-rtl/ahb5_pio_top.sv
+rtl/pio_core.sv
+rtl/pio_atomic_if.sv
+rtl/pio_subsys.sv
+rtl/bus/pio_ahb5_if.sv
+rtl/bus/pio_ahb5_top.sv

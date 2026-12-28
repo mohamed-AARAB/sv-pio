@@ -14,9 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-project = "ahb5_pio"
+project = "pio"
 author = "Mohamed AARAB"
-release = "0.1.0"
+release = "0.2.0"
 copyright = "2026, Mohamed AARAB"
 
 extensions = [
@@ -29,9 +29,9 @@ if importlib.util.find_spec("myst_parser") is not None:
 
 # Breathe -> Doxygen XML bridge
 breathe_projects = {
-    "ahb5_pio": str(ROOT / "build" / "docs" / "doxygen" / "xml"),
+    "pio": str(ROOT / "build" / "docs" / "doxygen" / "xml"),
 }
-breathe_default_project = "ahb5_pio"
+breathe_default_project = "pio"
 
 # Render WaveDrom diagrams offline into SVG (works air-gapped in Docker & CI)
 render_using_wavedrompy = True

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Copyright (c) Mohamed AARAB
 //
-/// @file tb_ahb5_pio_portable.sv
-/// @brief Portable, self-checking SystemVerilog testbench for ahb5_pio_top.
+/// @file tb_pio_ahb5_portable.sv
+/// @brief Portable, self-checking SystemVerilog testbench for pio_ahb5_top.
 
-module tb_ahb5_pio_portable;
+module tb_pio_ahb5_portable;
 
-  import ahb5_pio_pkg::*;
+  import pio_pkg::*;
 
   // Clock and Reset
   logic clk;
@@ -35,7 +35,7 @@ module tb_ahb5_pio_portable;
   logic [1:0]  irq;
 
   // Instantiate top-level
-  ahb5_pio_top #(
+  pio_ahb5_top #(
       .ADDR_W(14),
       .DATA_W(32)
   ) u_dut (
@@ -293,4 +293,4 @@ module tb_ahb5_pio_portable;
     end
   end
 
-endmodule : tb_ahb5_pio_portable
+endmodule : tb_pio_ahb5_portable

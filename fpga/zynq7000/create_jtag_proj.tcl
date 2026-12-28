@@ -12,29 +12,38 @@ if {[llength $argv] > 0} {
 
 set script_dir [file dirname [file normalize [info script]]]
 set repo_root  [file normalize "$script_dir/../.."]
-set proj_name  "ahb5_pio_zynq_jtag"
+set proj_name  "pio_zynq_jtag"
 set proj_dir   "$repo_root/build/vivado/$proj_name"
 
 file mkdir $proj_dir
 create_project $proj_name $proj_dir -part $part_name -force
 
-# 1. Load RTL from single-source-of-truth lint/sv_filelist.f
-set fp [open "$repo_root/lint/sv_filelist.f" r]
-set file_data [read $fp]
-close $fp
-
-set rtl_files [list]
-foreach line [split $file_data "\n"] {
-  set line [string trim $line]
-  if {$line eq "" || [string match "#*" $line]} { continue }
-  lappend rtl_files "$repo_root/$line"
+# 1. Load RTL from single-source-of-truth lint/bus_ahb5.f (supports nested -f)
+proc read_sv_filelist {root fpath} {
+  set res [list]
+  set fp [open "$root/$fpath" r]
+  set data [read $fp]
+  close $fp
+  foreach line [split $data "\n"] {
+    set line [string trim $line]
+    if {$line eq "" || [string match "#*" $line]} { continue }
+    if {[string match "-f *" $line]} {
+      set sub [string trim [string range $line 3 end]]
+      set res [concat $res [read_sv_filelist $root $sub]]
+    } else {
+      lappend res "$root/$line"
+    }
+  }
+  return $res
 }
-lappend rtl_files "$script_dir/ahb5_pio_zynq_wrapper.sv"
-lappend rtl_files "$script_dir/ahb5_pio_zynq_bd_wrap.v"
+
+set rtl_files [read_sv_filelist $repo_root "lint/bus_ahb5.f"]
+lappend rtl_files "$script_dir/pio_zynq_wrapper.sv"
+lappend rtl_files "$script_dir/pio_zynq_bd_wrap.v"
 
 add_files -fileset sources_1 $rtl_files
 set_property verilog_define [list TARGET_FPGA=1] [get_filesets sources_1]
-add_files -fileset constrs_1 "$script_dir/ahb5_pio_zynq_jtag.xdc"
+add_files -fileset constrs_1 "$script_dir/pio_zynq_jtag.xdc"
 update_compile_order -fileset sources_1
 
 # 2. Build Block Design (clk_wiz -> jtag_axi -> axi_ahblite_bridge -> ahb5_pio)
@@ -67,8 +76,8 @@ set_property -dict [list CONFIG.PROTOCOL {0} CONFIG.M_AXI_DATA_WIDTH {32}] $jtag
 set ahb_br [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_ahblite_bridge:3.0 axi_ahblite_bridge_0]
 set_property -dict [list CONFIG.C_M_AHB_DWIDTH {32} CONFIG.C_S_AXI_DATA_WIDTH {32}] $ahb_br
 
-# RTL Module Reference (Verilog-2001 stub wrapping ahb5_pio_zynq_wrapper.sv)
-set pio [create_bd_cell -type module -reference ahb5_pio_zynq_bd_wrap pio_0]
+# RTL Module Reference (Verilog-2001 stub wrapping pio_zynq_wrapper.sv)
+set pio [create_bd_cell -type module -reference pio_zynq_bd_wrap pio_0]
 
 # 3. Wire clocks & resets
 connect_bd_net $p_clk  [get_bd_pins clk_wiz_0/clk_in1]

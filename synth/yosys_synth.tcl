@@ -1,5 +1,5 @@
-# Yosys + slang (built-in sv-elab or plugin) synthesis sanity & area report for ahb5_pio
-# Run via: yosys -c synth/yosys_synth.tcl
+# Yosys + slang (built-in sv-elab or plugin) synthesis sanity & area report for moha:periph:pio
+# Run via: BUS=ahb5 yosys -c synth/yosys_synth.tcl
 
 yosys -import
 
@@ -8,11 +8,13 @@ if {[catch {help read_slang}]} {
     plugin -i slang
 }
 
-set top_module "ahb5_pio_top"
+set bus [expr {[info exists ::env(BUS)] ? $::env(BUS) : "ahb5"}]
+set top_module "pio_${bus}_top"
+set filelist "lint/bus_${bus}.f"
 set out_dir "build/synth"
 file mkdir $out_dir
 
-read_slang -DSYNTHESIS -f lint/sv_filelist.f --top $top_module
+read_slang -DSYNTHESIS -f $filelist --top $top_module
 
 # Generic technology-independent synthesis
 yosys hierarchy -check -top $top_module

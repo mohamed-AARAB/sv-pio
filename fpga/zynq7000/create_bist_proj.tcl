@@ -13,36 +13,45 @@ if {[llength $argv] > 0} {
 
 set script_dir [file dirname [file normalize [info script]]]
 set repo_root  [file normalize "$script_dir/../.."]
-set proj_name  "ahb5_pio_zynq_bist"
+set proj_name  "pio_zynq_bist"
 set proj_dir   "$repo_root/build/vivado/$proj_name"
 
 file mkdir $proj_dir
 create_project $proj_name $proj_dir -part $part_name -force
 
-# 1. Load RTL from single-source-of-truth lint/sv_filelist.f
-set fp [open "$repo_root/lint/sv_filelist.f" r]
-set file_data [read $fp]
-close $fp
-
-set rtl_files [list]
-foreach line [split $file_data "\n"] {
-  set line [string trim $line]
-  if {$line eq "" || [string match "#*" $line]} { continue }
-  lappend rtl_files "$repo_root/$line"
+# 1. Load RTL from single-source-of-truth lint/bus_ahb5.f (supports nested -f)
+proc read_sv_filelist {root fpath} {
+  set res [list]
+  set fp [open "$root/$fpath" r]
+  set data [read $fp]
+  close $fp
+  foreach line [split $data "\n"] {
+    set line [string trim $line]
+    if {$line eq "" || [string match "#*" $line]} { continue }
+    if {[string match "-f *" $line]} {
+      set sub [string trim [string range $line 3 end]]
+      set res [concat $res [read_sv_filelist $root $sub]]
+    } else {
+      lappend res "$root/$line"
+    }
+  }
+  return $res
 }
-lappend rtl_files "$script_dir/ahb5_pio_zynq_bist.sv"
+
+set rtl_files [read_sv_filelist $repo_root "lint/bus_ahb5.f"]
+lappend rtl_files "$script_dir/pio_zynq_bist.sv"
 
 add_files -fileset sources_1 $rtl_files
-set_property top ahb5_pio_zynq_bist [current_fileset]
+set_property top pio_zynq_bist [current_fileset]
 set_property verilog_define [list TARGET_FPGA=1] [get_filesets sources_1]
 
 # 2. Add constraints & portable simulation testbenches
-add_files -fileset constrs_1 "$script_dir/ahb5_pio_zynq_bist.xdc"
+add_files -fileset constrs_1 "$script_dir/pio_zynq_bist.xdc"
 add_files -fileset sim_1 [list \
-  "$script_dir/tb_ahb5_pio_zynq_bist.sv" \
-  "$repo_root/tb/sv/tb_ahb5_pio_portable.sv" \
+  "$script_dir/tb_pio_zynq_bist.sv" \
+  "$repo_root/tb/sv/tb_pio_ahb5_portable.sv" \
 ]
-set_property top tb_ahb5_pio_zynq_bist [get_filesets sim_1]
+set_property top tb_pio_zynq_bist [get_filesets sim_1]
 update_compile_order -fileset sources_1
 update_compile_order -fileset sim_1
 

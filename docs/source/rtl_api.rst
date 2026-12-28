@@ -7,43 +7,66 @@ This section documents every SystemVerilog package, RTL module, portable hardwar
 Package
 -------
 
-``ahb5_pio_pkg``
+``pio_pkg``
 ^^^^^^^^^^^^^^^^
 
-.. doxygennamespace:: ahb5_pio_pkg
+.. doxygennamespace:: pio_pkg
    :members:
 
 Top-Level & Bus Interface
 -------------------------
 
-``ahb5_pio_top``
+``pio_ahb5_top``
 ^^^^^^^^^^^^^^^^
 
-.. image:: _static/diagrams/ahb5_pio_top.svg
-   :alt: ahb5_pio_top block symbol
+.. image:: _static/diagrams/pio_ahb5_top.svg
+   :alt: pio_ahb5_top block symbol
    :align: center
 
-.. doxygenstruct:: ahb5_pio_top
+.. doxygenstruct:: pio_ahb5_top
    :members:
 
-``ahb5_pio_ahb5_if``
+``pio_ahb5_if``
 ^^^^^^^^^^^^^^^^^^^^
 
-.. image:: _static/diagrams/ahb5_pio_ahb5_if.svg
-   :alt: ahb5_pio_ahb5_if block symbol
+.. image:: _static/diagrams/pio_ahb5_if.svg
+   :alt: pio_ahb5_if block symbol
    :align: center
 
-.. doxygenstruct:: ahb5_pio_ahb5_if
+.. doxygenstruct:: pio_ahb5_if
    :members:
 
-``ahb5_pio_core``
-^^^^^^^^^^^^^^^^^
+Bus-Agnostic Subsystem
+----------------------
 
-.. image:: _static/diagrams/ahb5_pio_core.svg
-   :alt: ahb5_pio_core block symbol
+``pio_subsys``
+^^^^^^^^^^^^^^
+
+.. image:: _static/diagrams/pio_subsys.svg
+   :alt: pio_subsys block symbol
    :align: center
 
-.. doxygenstruct:: ahb5_pio_core
+.. doxygenstruct:: pio_subsys
+   :members:
+
+``pio_atomic_if``
+^^^^^^^^^^^^^^^^^
+
+.. image:: _static/diagrams/pio_atomic_if.svg
+   :alt: pio_atomic_if block symbol
+   :align: center
+
+.. doxygenstruct:: pio_atomic_if
+   :members:
+
+``pio_core``
+^^^^^^^^^^^^^^^^^
+
+.. image:: _static/diagrams/pio_core.svg
+   :alt: pio_core block symbol
+   :align: center
+
+.. doxygenstruct:: pio_core
    :members:
 
 PIO Engine Submodules
@@ -119,22 +142,22 @@ Portable Hardware Primitives (``rtl/prim/``)
 Zynq-7000 FPGA Wrappers (``fpga/zynq7000/``)
 --------------------------------------------
 
-``ahb5_pio_zynq_wrapper``
+``pio_zynq_wrapper``
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. image:: _static/diagrams/ahb5_pio_zynq_wrapper.svg
-   :alt: ahb5_pio_zynq_wrapper block symbol
+.. image:: _static/diagrams/pio_zynq_wrapper.svg
+   :alt: pio_zynq_wrapper block symbol
    :align: center
 
-.. doxygenstruct:: ahb5_pio_zynq_wrapper
+.. doxygenstruct:: pio_zynq_wrapper
    :members:
 
-``ahb5_pio_zynq_bist``
+``pio_zynq_bist``
 ^^^^^^^^^^^^^^^^^^^^^^
 
-.. image:: _static/diagrams/ahb5_pio_zynq_bist.svg
-   :alt: ahb5_pio_zynq_bist block symbol
+.. image:: _static/diagrams/pio_zynq_bist.svg
+   :alt: pio_zynq_bist block symbol
    :align: center
 
-.. doxygenstruct:: ahb5_pio_zynq_bist
+.. doxygenstruct:: pio_zynq_bist
    :members:

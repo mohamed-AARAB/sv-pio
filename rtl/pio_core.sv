@@ -1,26 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Copyright (c) Mohamed AARAB
 //
-/// @file ahb5_pio_core.sv
-/// @brief Protocol-agnostic RP2350 PIO block core (4 SMs, shared IMEM, IRQs, GPIOs).
+/// @file pio_core.sv
+/// @brief Protocol-agnostic RP2350-compatible PIO block core (4 SMs, shared IMEM, IRQs, GPIOs).
 /// @details Connects the PeakRDL-generated CSR hardware interface (`hwif_in` /
 ///          `hwif_out`) to the 4 state machines, 4 dual FIFOs, 4 fractional
 ///          clock dividers, shared 32x16 instruction memory, 8 IRQ flags,
 ///          2 system interrupt outputs, and 32 synchronized GPIO I/Os.
 ///
-///          Completely decoupled from the AHB5 bus wrapper so APB / AXI4-Lite /
-///          Wishbone wrappers can reuse this core untouched.
+///          Completely decoupled from any bus wrapper so AHB5 / AXI4-Lite /
+///          APB / Wishbone wrappers reuse this core untouched via `pio_subsys`.
 
-module ahb5_pio_core
-  import ahb5_pio_pkg::*;
-  import ahb5_pio_csr_pkg::*;
+module pio_core
+  import pio_pkg::*;
+  import pio_csr_pkg::*;
 (
     input  logic                 clk_i,
     input  logic                 rst_ni,
 
     // PeakRDL CSR hardware interface
-    input  ahb5_pio_regs__out_t  hwif_out_i,
-    output ahb5_pio_regs__in_t   hwif_in_o,
+    input  pio_regs__out_t       hwif_out_i,
+    output pio_regs__in_t        hwif_in_o,
 
     // GPIO interface (32-pin PIO window)
     input  logic [NUM_GPIO-1:0]  gpio_in_i,
@@ -552,4 +552,4 @@ module ahb5_pio_core
     end
   end
 
-endmodule : ahb5_pio_core
+endmodule : pio_core

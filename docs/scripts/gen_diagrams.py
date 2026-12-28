@@ -18,15 +18,17 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "docs" / "source" / "_static" / "diagrams"
 
 TARGETS = [
-    ROOT / "rtl" / "ahb5_pio_top.sv",
-    ROOT / "rtl" / "ahb5_pio_ahb5_if.sv",
-    ROOT / "rtl" / "ahb5_pio_core.sv",
+    ROOT / "rtl" / "bus" / "pio_ahb5_top.sv",
+    ROOT / "rtl" / "bus" / "pio_ahb5_if.sv",
+    ROOT / "rtl" / "pio_subsys.sv",
+    ROOT / "rtl" / "pio_atomic_if.sv",
+    ROOT / "rtl" / "pio_core.sv",
     ROOT / "rtl" / "pio_sm.sv",
     ROOT / "rtl" / "pio_fifo.sv",
     ROOT / "rtl" / "pio_clkdiv.sv",
     ROOT / "rtl" / "pio_imem.sv",
-    ROOT / "fpga" / "zynq7000" / "ahb5_pio_zynq_wrapper.sv",
-    ROOT / "fpga" / "zynq7000" / "ahb5_pio_zynq_bist.sv",
+    ROOT / "fpga" / "zynq7000" / "pio_zynq_wrapper.sv",
+    ROOT / "fpga" / "zynq7000" / "pio_zynq_bist.sv",
 ]
 
 MODULE_RE = re.compile(r"\bmodule\s+([a-zA-Z_]\w*)\b")

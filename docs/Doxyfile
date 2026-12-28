@@ -1,8 +1,8 @@
 # Doxygen configuration for ahb5_pio (XML output consumed by Sphinx + Breathe)
 
-PROJECT_NAME           = "ahb5_pio"
-PROJECT_NUMBER         = "0.1.0"
-PROJECT_BRIEF          = "RP2350-compatible AHB5 PIO peripheral IP block for FPGA and ASIC"
+PROJECT_NAME           = "pio"
+PROJECT_NUMBER         = "0.2.0"
+PROJECT_BRIEF          = "Multi-bus RP2350-compatible PIO peripheral IP block (moha:periph:pio)"
 OUTPUT_DIRECTORY       = build/docs/doxygen
 
 INPUT                  = rtl fpga/zynq7000 csr/generated/include

@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 // Copyright (c) Mohamed AARAB
 //
-/// @file ahb5_pio_pkg.sv
-/// @brief Shared parameters, types and helper functions for ahb5_pio.
+/// @file pio_pkg.sv
+/// @brief Shared parameters, types and helper functions for the PIO IP.
 /// @details The PIO is modelled after the RP2350 PIO block ("PIO version 1").
 ///          Everything that more than one module needs lives here: the
-///          internal register-bus types, the instruction encoding and the
+///          internal bus/register types, the instruction encoding and the
 ///          per-state-machine configuration records.
 ///
 ///          VHDL analogy: this file is the equivalent of a VHDL package. Other
-///          files `import ahb5_pio_pkg::*;` the same way you would write
-///          `use work.ahb5_pio_pkg.all;`.
+///          files `import pio_pkg::*;` the same way you would write
+///          `use work.pio_pkg.all;`.
 
-package ahb5_pio_pkg;
+package pio_pkg;
 
   // ---------------------------------------------------------------------------
   // Block configuration (fixed by the RP2350 register map)
@@ -25,16 +25,41 @@ package ahb5_pio_pkg;
 
   /// Byte address width of the CSR window (registers occupy 0x000..0x187).
   localparam int unsigned CSR_ADDR_W = 12;
+  /// Byte address width of the full PIO peripheral window (incl. +0x1000..+0x3000 aliases).
+  localparam int unsigned BUS_ADDR_W = CSR_ADDR_W + 2;
   /// Bus data width. PIO is a 32-bit machine, so this is not a free parameter.
   localparam int unsigned CFG_DATA_W = 32;
+  /// Byte write strobe width.
+  localparam int unsigned BUS_STRB_W = CFG_DATA_W / 8;
 
   // ---------------------------------------------------------------------------
-  // Internal register bus (between the AHB5 adapter and the CSR block)
+  // Protocol-agnostic peripheral bus (between any bus adapter and pio_subsys)
   // ---------------------------------------------------------------------------
-  // A request is a single-cycle pulse (`valid`). The responder answers with a
-  // single-cycle `ack`, either in the same cycle or later. Side effects (FIFO
-  // pops, write pulses) therefore happen exactly once per bus transfer, even if
-  // the AHB side inserts wait states.
+  // A request is a single-cycle pulse (`valid`) when not stalled. The responder
+  // answers with a single-cycle `ack`, either in the same cycle or later. Side
+  // effects (FIFO pops, write pulses) therefore happen exactly once per bus
+  // transfer, regardless of wait states on the external host bus.
+
+  /// Peripheral bus request (from bus adapter into `pio_subsys` / `pio_atomic_if`).
+  typedef struct packed {
+    logic                  valid;  ///< One-cycle request strobe.
+    logic                  write;  ///< 1 = write, 0 = read.
+    logic [BUS_ADDR_W-1:0] addr;   ///< Byte address: [13:12] alias, [11:0] CSR offset.
+    logic [CFG_DATA_W-1:0] wdata;  ///< Write data.
+    logic [BUS_STRB_W-1:0] wstrb;  ///< Byte write strobes (ignored on reads).
+  } pio_bus_req_t;
+
+  /// Peripheral bus response (from `pio_subsys` / `pio_atomic_if` to bus adapter).
+  typedef struct packed {
+    logic                  ack;    ///< One-cycle completion strobe.
+    logic [CFG_DATA_W-1:0] rdata;  ///< Read data, valid with `ack`.
+    logic                  error;  ///< Error flag, valid with `ack`.
+    logic                  stall;  ///< Responder cannot accept `valid` this cycle.
+  } pio_bus_rsp_t;
+
+  // ---------------------------------------------------------------------------
+  // Internal CSR register bus (between `pio_atomic_if` and PeakRDL `pio_csr`)
+  // ---------------------------------------------------------------------------
 
   /// Register bus request.
   typedef struct packed {
@@ -290,4 +315,4 @@ package ahb5_pio_pkg;
     return (f == 5'd0) ? 6'd32 : {1'b0, f};
   endfunction
 
-endpackage : ahb5_pio_pkg
+endpackage : pio_pkg

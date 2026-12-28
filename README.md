@@ -1,9 +1,9 @@
-# ahb5_pio
+# pio (`moha:periph:pio`)
 
-> Independent AMBA® 5 AHB subordinate programmable I/O peripheral IP block compatible with the RP2350 PIO v1 ISA (FPGA & ASIC)
+> Independent multi-bus programmable I/O peripheral IP block compatible with the RP2350 PIO v1 ISA (FPGA & ASIC)
 
-- **VLNV**: `moha:moha:ahb5_pio:0.1.0`
-- **Bus**: AMBA® 5 AHB Subordinate (`32`-bit data, `14`-bit addr incl. `+0x0000`–`+0x3000` atomic aliases)
+- **VLNV**: `moha:periph:pio:0.2.0`
+- **Buses**: AMBA® 5 AHB (`BUS=ahb5`, `32`-bit data, `14`-bit addr incl. `+0x0000`–`+0x3000` atomic aliases); extensible to AXI4-Lite, APB, Wishbone via `rtl/bus/`
 - **Reset Policy**: `async_low`
 - **Target Clock**: `200.0 MHz` (`5.0 ns`) | Default ASIC PDK: `sky130A`
 - **License**: `Apache-2.0 WITH SHL-2.1` (Solderpad Hardware License v2.1; see [LICENSE](LICENSE), [NOTICE](NOTICE), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md))
@@ -28,11 +28,11 @@ make ENV=docker docs
 
 | Path | Purpose |
 | :--- | :--- |
-| `rtl/` | Synthesizable SystemVerilog (`ahb5_pio_pkg.sv`, `ahb5_pio_ahb5_if.sv`, `ahb5_pio_core.sv`, `ahb5_pio_top.sv`, `prim/`) |
-| `csr/` | SystemRDL 2.0 register map (`ahb5_pio.rdl`) & PeakRDL automation |
-| `tb/cocotb/` | `pytest` + `cocotb` verification suite + reusable AHB5 Manager BFM |
-| `tb/formal/` | SymbiYosys formal verification harness checking adherence to the AMBA® 5 AHB protocol specification |
-| `lint/` | Single-source `sv_filelist.f`, Verible format/lint rules, Verilator waivers, `slang` flags |
+| `rtl/` | Bus-agnostic PIO subsystem (`pio_pkg.sv`, `pio_subsys.sv`, `pio_atomic_if.sv`, `pio_core.sv`, `pio_{sm,fifo,clkdiv,imem}.sv`, `prim/`) + pluggable bus adapters in `rtl/bus/` (`pio_ahb5_if.sv`, `pio_ahb5_top.sv`) |
+| `csr/` | SystemRDL 2.0 register map (`pio.rdl`) & PeakRDL automation |
+| `tb/cocotb/` | `pytest` + `cocotb` verification suite + bus-agnostic BFM factory (`bus_bfm.py`, `ahb5_bfm.py`) |
+| `tb/formal/` | SymbiYosys formal verification harnesses (`pio_atomic_if.sby`, `pio_ahb5_if.sby`) |
+| `lint/` | Layered filelists (`pio_core.f`, `bus_ahb5.f`), Verible rules, Verilator waivers, `slang` flags |
 | `synth/` | Yosys (`yosys-slang`) generic synth, ASIC (LibreLane/OpenLane2 + SDC), FPGA (XDC) |
 | `docs/` | Sphinx + Breathe + Doxygen (with SV filter) + WaveDrom + Symbolator datasheet |
 | `docker/` | Hyper-optimized multi-stage `Dockerfile` (`ci-lint` & `dev`) + host-UID wrapper |
