@@ -36,6 +36,26 @@ Top-Level & Bus Interface
 .. doxygenstruct:: pio_ahb5_if
    :members:
 
+``pio_axil_top``
+^^^^^^^^^^^^^^^^
+
+.. image:: _static/diagrams/pio_axil_top.svg
+   :alt: pio_axil_top block symbol
+   :align: center
+
+.. doxygenstruct:: pio_axil_top
+   :members:
+
+``pio_axil_if``
+^^^^^^^^^^^^^^^
+
+.. image:: _static/diagrams/pio_axil_if.svg
+   :alt: pio_axil_if block symbol
+   :align: center
+
+.. doxygenstruct:: pio_axil_if
+   :members:
+
 Bus-Agnostic Subsystem
 ----------------------
 

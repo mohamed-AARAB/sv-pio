@@ -20,6 +20,8 @@ OUT_DIR = ROOT / "docs" / "source" / "_static" / "diagrams"
 TARGETS = [
     ROOT / "rtl" / "bus" / "pio_ahb5_top.sv",
     ROOT / "rtl" / "bus" / "pio_ahb5_if.sv",
+    ROOT / "rtl" / "bus" / "pio_axil_top.sv",
+    ROOT / "rtl" / "bus" / "pio_axil_if.sv",
     ROOT / "rtl" / "pio_subsys.sv",
     ROOT / "rtl" / "pio_atomic_if.sv",
     ROOT / "rtl" / "pio_core.sv",

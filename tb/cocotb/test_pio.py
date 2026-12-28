@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from typing import Any
+
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, ReadOnly, RisingEdge
@@ -61,7 +63,7 @@ from pio_model import (
 )
 
 
-async def reset_dut(dut) -> Ahb5ManagerBFM:
+async def reset_dut(dut) -> Any:
     """Start 100 MHz clock, initialize bus & GPIOs, and apply active-low reset."""
     cocotb.start_soon(Clock(dut.clk_i, 10.0, unit="ns").start())
     bfm = make_bfm(dut)
@@ -71,12 +73,19 @@ async def reset_dut(dut) -> Ahb5ManagerBFM:
     await ClockCycles(dut.clk_i, 4)
     dut.rst_ni.value = 1
     await RisingEdge(dut.clk_i)
-    assert int(dut.hreadyout_o.value) == 1
-    assert int(dut.hresp_o.value) == HRESP_OKAY
+    if bfm.bus_name == "ahb5":
+        assert int(dut.hreadyout_o.value) == 1
+        assert int(dut.hresp_o.value) == HRESP_OKAY
+    elif bfm.bus_name == "axil":
+        assert int(dut.bvalid_o.value) == 0
+        assert int(dut.rvalid_o.value) == 0
+        assert int(dut.awready_o.value) == 1
+        assert int(dut.wready_o.value) == 1
+        assert int(dut.arready_o.value) == 1
     return bfm
 
 
-async def load_program(bfm: Ahb5ManagerBFM, instrs: list[int], origin: int = 0) -> None:
+async def load_program(bfm: Any, instrs: list[int], origin: int = 0) -> None:
     """Write PIO instructions into INSTR_MEM[origin..]."""
     for i, word in enumerate(instrs):
         res = await bfm.write(REG_INSTR_MEM0 + 4 * (origin + i), word)
@@ -546,9 +555,17 @@ async def test_cycle_exact_uart_tx_lockstep(dut) -> None:
         tx_fifo=[0x55, 0xA3],
     )
 
-    # Enable SM0 and restart clkdiv. CLKDIV_RESTART0 is a 1-cycle registered
-    # pulse, so skip that 1 restart cycle and then compare every cycle post-NBA.
-    await bfm.write(REG_CTRL, 0x101)
+    # Enable SM0 and restart clkdiv. Launch the write concurrently so we sync
+    # on the exact cycle CTRL commits (bus-latency independent across AHB5/AXIL).
+    wr_task = cocotb.start_soon(bfm.write(REG_CTRL, 0x101))
+    for _ in range(10):
+        await RisingEdge(dut.clk_i)
+        await ReadOnly()
+        if int(dut.u_subsys.u_core.sm_enable.value) & 1:
+            break
+    else:
+        raise AssertionError("CTRL.SM_ENABLE0 never asserted")
+    # CLKDIV_RESTART0 is active on this cycle; advance past it before lockstep compare.
     await RisingEdge(dut.clk_i)
 
     for cyc in range(95):
@@ -562,6 +579,7 @@ async def test_cycle_exact_uart_tx_lockstep(dut) -> None:
             f"(model pc={model.pc}, delay={model.delay}, x={model.x})"
         )
         assert got_oe == exp_oe, f"cycle {cyc}: gpio_oe mismatch"
+    await wr_task
 
 
 # -----------------------------------------------------------------------------
@@ -663,12 +681,19 @@ async def test_regression_review_bugs(dut) -> None:
     await ClockCycles(dut.clk_i, 2)
     await bfm.write(REG_TXF0, 0x1234_5678)
     assert ((await bfm.read(REG_FLEVEL)).rdata & 0xF) == 1
-    # Enable SM0 and assert SM_RESTART0 together: on the restart cycle itself,
-    # tx_pop_o must remain 0 and TX FIFO must stay at level 1 (next cycle PULLs it).
-    await bfm.write(REG_CTRL, (1 << 4) | 1)
-    await ReadOnly()
-    assert int(dut.u_subsys.u_core.sm_restart.value) & 1 == 1
-    assert int(dut.u_subsys.u_core.sm_tx_pop.value) & 1 == 0, "SM_RESTART leaked a TX FIFO pop"
+    # Enable SM0 and assert SM_RESTART0 together: catch the exact restart cycle
+    # (independent of bus BVALID latency) and assert tx_pop_o remains 0.
+    wr_restart = cocotb.start_soon(bfm.write(REG_CTRL, (1 << 4) | 1))
+    saw_restart = False
+    for _ in range(10):
+        await RisingEdge(dut.clk_i)
+        await ReadOnly()
+        if int(dut.u_subsys.u_core.sm_restart.value) & 1:
+            assert int(dut.u_subsys.u_core.sm_tx_pop.value) & 1 == 0, "SM_RESTART leaked a TX FIFO pop"
+            saw_restart = True
+            break
+    assert saw_restart, "CTRL.SM_RESTART0 pulse was never observed"
+    await wr_restart
     await RisingEdge(dut.clk_i)
     await bfm.write(REG_CTRL, 0)
     # Drain TX FIFO if still non-empty

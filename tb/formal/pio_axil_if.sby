@@ -1,0 +1,23 @@
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+prove: mode prove
+prove: depth 12
+cover: mode cover
+cover: depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read_slang -DFORMAL pio_pkg.sv pio_axil_if.sv --top pio_axil_if
+prep -top pio_axil_if
+
+[files]
+rtl/pio_pkg.sv
+rtl/bus/pio_axil_if.sv

@@ -29,6 +29,12 @@ filesets:
       - rtl/bus/pio_ahb5_top.sv
     file_type: systemVerilogSource
 
+  bus_axil:
+    files:
+      - rtl/bus/pio_axil_if.sv
+      - rtl/bus/pio_axil_top.sv
+    file_type: systemVerilogSource
+
   verilator_waivers:
     files:
       - lint/verilator.vlt
@@ -55,6 +61,29 @@ targets:
 
   ahb5_synth:
     <<: *default
+    default_tool: yosys
+    parameters:
+      - SYNTHESIS=true
+
+  axil_lint:
+    filesets:
+      - core
+      - bus_axil
+      - verilator_waivers
+    toplevel: pio_axil_top
+    default_tool: verilator
+    tools:
+      verilator:
+        mode: lint-only
+        verilator_options:
+          - "-Wall"
+          - "--timing"
+
+  axil_synth:
+    filesets:
+      - core
+      - bus_axil
+    toplevel: pio_axil_top
     default_tool: yosys
     parameters:
       - SYNTHESIS=true

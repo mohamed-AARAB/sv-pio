@@ -16,6 +16,7 @@ from typing import Any
 from ahb5_bfm import HRESP_ERROR as RESP_ERROR
 from ahb5_bfm import HRESP_OKAY as RESP_OKAY
 from ahb5_bfm import Ahb5ManagerBFM
+from axil_bfm import AxilManagerBFM
 
 
 def make_bfm(dut: Any, bus: str | None = None) -> Any:
@@ -25,7 +26,11 @@ def make_bfm(dut: Any, bus: str | None = None) -> Any:
         bfm = Ahb5ManagerBFM(dut)
         bfm.bus_name = "ahb5"
         return bfm
-    raise ValueError(f"Unsupported BUS={selected!r} (supported: ahb5)")
+    if selected == "axil":
+        bfm = AxilManagerBFM(dut)
+        bfm.bus_name = "axil"
+        return bfm
+    raise ValueError(f"Unsupported BUS={selected!r} (supported: ahb5, axil)")
 
 
 __all__ = ["RESP_OKAY", "RESP_ERROR", "make_bfm"]

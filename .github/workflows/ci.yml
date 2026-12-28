@@ -32,20 +32,30 @@ jobs:
       - name: Format Check (Verible)
         run: ./docker/run-in-docker.sh make fmt-check
 
-      - name: Static Lint (Verilator + slang + Verible)
-        run: ./docker/run-in-docker.sh make lint
+      - name: Static Lint (Verilator + slang + Verible — AHB5 & AXI4-Lite)
+        run: |
+          ./docker/run-in-docker.sh make lint BUS=ahb5
+          ./docker/run-in-docker.sh make lint BUS=axil
 
-      - name: Simulation Regression (cocotb + Verilator)
-        run: ./docker/run-in-docker.sh make sim BUS=ahb5
+      - name: Simulation Regression (cocotb + Verilator — AHB5 & AXI4-Lite)
+        run: |
+          ./docker/run-in-docker.sh make sim BUS=ahb5
+          ./docker/run-in-docker.sh make sim BUS=axil
 
-      - name: Portable SV Testbenches (Verilator)
-        run: ./docker/run-in-docker.sh make sim-sv BUS=ahb5
+      - name: Portable SV Testbenches (Verilator — AHB5 & AXI4-Lite)
+        run: |
+          ./docker/run-in-docker.sh make sim-sv BUS=ahb5
+          ./docker/run-in-docker.sh make sim-sv BUS=axil
 
-      - name: Formal Verification (SymbiYosys + Z3)
-        run: ./docker/run-in-docker.sh make formal BUS=ahb5
+      - name: Formal Verification (SymbiYosys + Z3 — atomic, AHB5, AXI4-Lite)
+        run: |
+          ./docker/run-in-docker.sh make formal BUS=ahb5
+          ./docker/run-in-docker.sh make formal BUS=axil
 
-      - name: Generic Synthesis & Loop Check (Yosys + yosys-slang)
-        run: ./docker/run-in-docker.sh make synth BUS=ahb5
+      - name: Generic Synthesis & Loop Check (Yosys + yosys-slang — AHB5 & AXI4-Lite)
+        run: |
+          ./docker/run-in-docker.sh make synth BUS=ahb5
+          ./docker/run-in-docker.sh make synth BUS=axil
 
       - name: Build Datasheet (Doxygen + Symbolator + WaveDrom + Sphinx)
         run: ./docker/run-in-docker.sh make docs
