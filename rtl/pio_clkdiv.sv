@@ -62,7 +62,7 @@ module pio_clkdiv (
       int_cnt_q  <= reload_val;
       frac_acc_q <= frac_sum[7:0];
     end else begin
-      int_cnt_q  <= int_cnt_q - 16'd1;
+      int_cnt_q <= int_cnt_q - 16'd1;
     end
   end
 

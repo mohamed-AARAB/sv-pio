@@ -88,9 +88,9 @@ module pio_axil_if
   // ---------------------------------------------------------------------------
   // Internal signals
   // ---------------------------------------------------------------------------
-  axil_state_e           state_q, state_d;
-  logic                  req_sent_q, req_sent_d;
-  logic                  last_was_wr_q, last_was_wr_d;
+  axil_state_e state_q, state_d;
+  logic req_sent_q, req_sent_d;
+  logic last_was_wr_q, last_was_wr_d;
 
   // Independent AW / W / AR capture registers
   logic                  aw_seen_q;
@@ -102,9 +102,9 @@ module pio_axil_if
   logic [BUS_ADDR_W-1:2] ar_addr_q;
 
   // Response holding registers
-  logic [1:0]            bresp_q, bresp_d;
-  logic [DATA_W-1:0]     rdata_q, rdata_d;
-  logic [1:0]            rresp_q, rresp_d;
+  logic [1:0] bresp_q, bresp_d;
+  logic [DATA_W-1:0] rdata_q, rdata_d;
+  logic [1:0] rresp_q, rresp_d;
 
   logic                  wr_clear;
   logic                  rd_clear;

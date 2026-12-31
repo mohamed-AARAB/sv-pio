@@ -73,14 +73,14 @@ module pio_ahb5_if
   // ---------------------------------------------------------------------------
   // Internal signals
   // ---------------------------------------------------------------------------
-  ahb_state_e            state_q, state_d;
+  ahb_state_e state_q, state_d;
   logic                  addr_valid;
   logic                  size_or_align_err;
   logic                  addr_write_q;
   logic [BUS_ADDR_W-1:2] addr_word_q;
   logic [STRB_W-1:0]     wstrb_q;
   logic [STRB_W-1:0]     wstrb_calc;
-  logic                  req_sent_q, req_sent_d;
+  logic req_sent_q, req_sent_d;
 
   // Tie off informational AHB5 signals cleanly for strict lint (-Wall).
   logic _unused_ok;

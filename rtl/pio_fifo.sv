@@ -73,7 +73,7 @@ module pio_fifo (
   // (lint waiver: data flops do not require reset; empty FIFOs return 0 via
   // status muxes). Initialized to 0 in simulation to prevent X-propagation on
   // PUT/GET reads before first write.
-  logic [31:0] mem_q [8];
+  logic [31:0] mem_q[8];
 
 `ifndef SYNTHESIS
   initial begin
@@ -91,7 +91,7 @@ module pio_fifo (
 
   // Detect any change in FJOIN configuration to trigger a 1-cycle synchronous flush.
   logic [3:0] fjoin_cfg, fjoin_cfg_q;
-  logic       flush_fifos;
+  logic flush_fifos;
 
   assign fjoin_cfg   = {fjoin_rx_i, fjoin_tx_i, fjoin_rx_put_i, fjoin_rx_get_i};
   assign flush_fifos = (fjoin_cfg != fjoin_cfg_q);
@@ -204,7 +204,9 @@ module pio_fifo (
         if (tx_pop_ok) begin
           tx_rptr_q <= ptr_inc(tx_rptr_q, tx_joined);
         end
-        unique case ({tx_push_ok, tx_pop_ok})
+        unique case ({
+          tx_push_ok, tx_pop_ok
+        })
           2'b10:   tx_cnt_q <= tx_cnt_q + 4'd1;
           2'b01:   tx_cnt_q <= tx_cnt_q - 4'd1;
           default: tx_cnt_q <= tx_cnt_q;
@@ -217,7 +219,9 @@ module pio_fifo (
         if (rx_pop_ok) begin
           rx_rptr_q <= ptr_inc(rx_rptr_q, rx_joined);
         end
-        unique case ({rx_push_ok, rx_pop_ok})
+        unique case ({
+          rx_push_ok, rx_pop_ok
+        })
           2'b10:   rx_cnt_q <= rx_cnt_q + 4'd1;
           2'b01:   rx_cnt_q <= rx_cnt_q - 4'd1;
           default: rx_cnt_q <= rx_cnt_q;
@@ -240,9 +244,9 @@ module pio_fifo (
     end else if (sm_put_ok) begin
       mem_q[{1'b1, sm_rxf_put_idx_i}] <= sm_rxf_put_data_i;
     end else if (cpu_pg_wr_ok) begin
-      mem_q[{1'b1, cpu_pg_idx_i}] <=
-          (mem_q[{1'b1, cpu_pg_idx_i}] & ~cpu_pg_wbiten_i) |
-          (cpu_pg_wdata_i & cpu_pg_wbiten_i);
+      mem_q[{
+        1'b1, cpu_pg_idx_i
+      }] <= (mem_q[{1'b1, cpu_pg_idx_i}] & ~cpu_pg_wbiten_i) | (cpu_pg_wdata_i & cpu_pg_wbiten_i);
     end
   end
 
@@ -255,10 +259,10 @@ module pio_fifo (
       // Assertions disabled during active-low reset.
     end else begin
       assert ($onehot0({rx_push_ok, sm_put_ok, cpu_pg_wr_ok}))
-        else $error("pio_fifo: non-mutually-exclusive Port B writes detected");
+      else $error("pio_fifo: non-mutually-exclusive Port B writes detected");
       if (cpu_pg_wr_ok) begin
         assert (!$isunknown(cpu_pg_wbiten_i))
-          else $error("pio_fifo: X/Z detected on cpu_pg_wbiten_i during PUTGET write");
+        else $error("pio_fifo: X/Z detected on cpu_pg_wbiten_i during PUTGET write");
       end
     end
   end

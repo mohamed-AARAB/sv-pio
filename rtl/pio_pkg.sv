@@ -17,11 +17,11 @@ package pio_pkg;
   // ---------------------------------------------------------------------------
   // Block configuration (fixed by the RP2350 register map)
   // ---------------------------------------------------------------------------
-  localparam int unsigned NUM_SM     = 4;   ///< State machines per PIO block.
-  localparam int unsigned IMEM_DEPTH = 32;  ///< Instruction memory slots.
-  localparam int unsigned FIFO_DEPTH = 4;   ///< Words per TX/RX FIFO (x2 when joined).
-  localparam int unsigned NUM_GPIO   = 32;  ///< GPIOs visible to one PIO block.
-  localparam int unsigned NUM_IRQ    = 8;   ///< State machine IRQ flags.
+  localparam int unsigned NUM_SM     = 4;               ///< State machines per PIO block.
+  localparam int unsigned IMEM_DEPTH = 32;              ///< Instruction memory slots.
+  localparam int unsigned FIFO_DEPTH = 4;               ///< Words per TX/RX FIFO (x2 when joined).
+  localparam int unsigned NUM_GPIO   = 32;              ///< GPIOs visible to one PIO block.
+  localparam int unsigned NUM_IRQ    = 8;               ///< State machine IRQ flags.
 
   /// Byte address width of the CSR window (registers occupy 0x000..0x187).
   localparam int unsigned CSR_ADDR_W = 12;

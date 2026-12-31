@@ -73,17 +73,17 @@ module pio_core
   logic [31:0]             cpu_pg_wbiten  [NUM_SM];
   logic [31:0]             cpu_pg_rdata   [NUM_SM];
 
-  logic [NUM_SM-1:0]       tx_full, tx_empty, rx_full, rx_empty;
+  logic [NUM_SM-1:0] tx_full, tx_empty, rx_full, rx_empty;
   logic [3:0]              tx_level       [NUM_SM];
   logic [3:0]              rx_level       [NUM_SM];
-  logic [NUM_SM-1:0]       tx_over, rx_under, tx_stall, rx_stall;
+  logic [NUM_SM-1:0] tx_over, rx_under, tx_stall, rx_stall;
 
   // FDEBUG sticky flags (per-bit W1C + simultaneous HW event set)
-  logic [NUM_SM-1:0]       fdebug_rxstall_q, fdebug_rxunder_q;
-  logic [NUM_SM-1:0]       fdebug_txover_q, fdebug_txstall_q;
+  logic [NUM_SM-1:0] fdebug_rxstall_q, fdebug_rxunder_q;
+  logic [NUM_SM-1:0] fdebug_txover_q, fdebug_txstall_q;
 
   // IRQ flags
-  logic [NUM_IRQ-1:0]      irq_flags_q, irq_flags_d;
+  logic [NUM_IRQ-1:0] irq_flags_q, irq_flags_d;
   logic [NUM_IRQ-1:0]      sm_irq_set     [NUM_SM];
   logic [NUM_IRQ-1:0]      sm_irq_clr     [NUM_SM];
   logic [NUM_IRQ-1:0]      sm_prev_set    [NUM_SM];
@@ -94,8 +94,8 @@ module pio_core
   // GPIOs
   logic [NUM_GPIO-1:0]     gpio_sync;
   logic [NUM_GPIO-1:0]     gpio_in_eff;
-  logic [NUM_GPIO-1:0]     pad_out_q, pad_out_d;
-  logic [NUM_GPIO-1:0]     pad_oe_q, pad_oe_d;
+  logic [NUM_GPIO-1:0] pad_out_q, pad_out_d;
+  logic [NUM_GPIO-1:0] pad_oe_q, pad_oe_d;
   sm_pin_wr_t              sm_pin_wr      [NUM_SM];
 
   // Tie off unused multi-block / reserved fields cleanly for strict lint.

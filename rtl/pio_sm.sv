@@ -89,27 +89,27 @@ module pio_sm
   // ---------------------------------------------------------------------------
   // Architectural state registers
   // ---------------------------------------------------------------------------
-  logic [4:0]  pc_q, pc_d;
+  logic [4:0] pc_q, pc_d;
   logic [31:0] x_q, x_d;
   logic [31:0] y_q, y_d;
   logic [31:0] isr_q, isr_d;
   logic [31:0] osr_q, osr_d;
-  logic [5:0]  isr_cnt_q, isr_cnt_d;  ///< 0..32 bits shifted into ISR.
-  logic [5:0]  osr_cnt_q, osr_cnt_d;  ///< 0..32 bits shifted out of OSR (32 = empty).
-  logic [4:0]  delay_q, delay_d;
+  logic [5:0] isr_cnt_q, isr_cnt_d;  ///< 0..32 bits shifted into ISR.
+  logic [5:0] osr_cnt_q, osr_cnt_d;  ///< 0..32 bits shifted out of OSR (32 = empty).
+  logic [4:0] delay_q, delay_d;
 
   // Execution control state
-  logic        stalled_q, stalled_d;
-  logic        irq_wait_q, irq_wait_d;
-  logic        forced_valid_q, forced_valid_d;
+  logic stalled_q, stalled_d;
+  logic irq_wait_q, irq_wait_d;
+  logic forced_valid_q, forced_valid_d;
   logic [15:0] forced_instr_q, forced_instr_d;
-  logic        forced_stalled_q, forced_stalled_d;
-  logic        exec_pending_q, exec_pending_d;
+  logic forced_stalled_q, forced_stalled_d;
+  logic exec_pending_q, exec_pending_d;
   logic [15:0] exec_instr_q, exec_instr_d;
 
   // OUT_STICKY latched pin/pindir writes
-  pin_wr_t     sticky_pins_q, sticky_pins_d;
-  pin_wr_t     sticky_dirs_q, sticky_dirs_d;
+  pin_wr_t sticky_pins_q, sticky_pins_d;
+  pin_wr_t sticky_dirs_q, sticky_dirs_d;
 
   assign pc_o           = pc_q;
   assign exec_stalled_o = forced_stalled_q;
@@ -383,7 +383,7 @@ module pio_sm
             unique case (irq_mode)
               IRQ_MODE_PREV: prev_irq_clr_o[irq_idx] = 1'b1;
               IRQ_MODE_NEXT: next_irq_clr_o[irq_idx] = 1'b1;
-              default:       irq_clr_o[irq_idx]      = 1'b1;
+              default:       irq_clr_o[irq_idx] = 1'b1;
             endcase
           end
         end
@@ -477,9 +477,10 @@ module pio_sm
                   pin_wr_o.out_pins = '0;
                 end
               end
-              OUT_X:    x_d = out_data;
-              OUT_Y:    y_d = out_data;
-              OUT_NULL: begin end
+              OUT_X: x_d = out_data;
+              OUT_Y: y_d = out_data;
+              OUT_NULL: begin
+              end
               OUT_PINDIRS: begin
                 if (inline_en_ok) begin
                   new_out_dirs.val  = out_val_rot;
@@ -504,7 +505,8 @@ module pio_sm
                 exec_instr_d   = out_data[15:0];
                 exec_set       = 1'b1;
               end
-              default: begin end
+              default: begin
+              end
             endcase
           end
         end
@@ -573,23 +575,23 @@ module pio_sm
         // ---------------------------------------------------------------------
         OP_MOV: begin
           unique case (mov_src_e'(cur_instr.arg2[2:0]))
-            MOVS_PINS:   src_val = in_pins_masked;
-            MOVS_X:      src_val = x_q;
-            MOVS_Y:      src_val = y_q;
-            MOVS_NULL:   src_val = 32'd0;
+            MOVS_PINS: src_val = in_pins_masked;
+            MOVS_X:    src_val = x_q;
+            MOVS_Y:    src_val = y_q;
+            MOVS_NULL: src_val = 32'd0;
             MOVS_STATUS: begin
               unique case (cfg_i.exec.status_sel)
-                STATUS_TXLEVEL: src_val = ({1'b0, tx_level_i} < cfg_i.exec.status_n)
-                                          ? 32'hFFFF_FFFF : 32'd0;
-                STATUS_RXLEVEL: src_val = ({1'b0, rx_level_i} < cfg_i.exec.status_n)
-                                          ? 32'hFFFF_FFFF : 32'd0;
-                STATUS_IRQ:     src_val = st_irq_val ? 32'hFFFF_FFFF : 32'd0;
-                default:        src_val = 32'd0;
+                STATUS_TXLEVEL:
+                src_val = ({1'b0, tx_level_i} < cfg_i.exec.status_n) ? 32'hFFFF_FFFF : 32'd0;
+                STATUS_RXLEVEL:
+                src_val = ({1'b0, rx_level_i} < cfg_i.exec.status_n) ? 32'hFFFF_FFFF : 32'd0;
+                STATUS_IRQ: src_val = st_irq_val ? 32'hFFFF_FFFF : 32'd0;
+                default: src_val = 32'd0;
               endcase
             end
-            MOVS_ISR:    src_val = isr_q;
-            MOVS_OSR:    src_val = osr_q;
-            default:     src_val = 32'd0;
+            MOVS_ISR:  src_val = isr_q;
+            MOVS_OSR:  src_val = osr_q;
+            default:   src_val = 32'd0;
           endcase
 
           unique case (mov_op_e'(cur_instr.arg2[4:3]))
@@ -634,7 +636,8 @@ module pio_sm
               osr_cnt_d          = 6'd0;
               explicit_osr_write = 1'b1;
             end
-            default: begin end
+            default: begin
+            end
           endcase
         end
 
@@ -648,7 +651,7 @@ module pio_sm
               unique case (irq_mode)
                 IRQ_MODE_PREV: prev_irq_set_o[irq_idx] = 1'b1;
                 IRQ_MODE_NEXT: next_irq_set_o[irq_idx] = 1'b1;
-                default:       irq_set_o[irq_idx]      = 1'b1;
+                default:       irq_set_o[irq_idx] = 1'b1;
               endcase
             end
             2'b01: begin
@@ -657,12 +660,12 @@ module pio_sm
                 unique case (irq_mode)
                   IRQ_MODE_PREV: prev_irq_set_o[irq_idx] = 1'b1;
                   IRQ_MODE_NEXT: next_irq_set_o[irq_idx] = 1'b1;
-                  default:       irq_set_o[irq_idx]      = 1'b1;
+                  default:       irq_set_o[irq_idx] = 1'b1;
                 endcase
                 irq_wait_d = 1'b1;
                 stalled    = 1'b1;
               end else if (irq_val) begin
-                stalled    = 1'b1;
+                stalled = 1'b1;
               end else begin
                 irq_wait_d = 1'b0;
               end
@@ -672,10 +675,11 @@ module pio_sm
               unique case (irq_mode)
                 IRQ_MODE_PREV: prev_irq_clr_o[irq_idx] = 1'b1;
                 IRQ_MODE_NEXT: next_irq_clr_o[irq_idx] = 1'b1;
-                default:       irq_clr_o[irq_idx]      = 1'b1;
+                default:       irq_clr_o[irq_idx] = 1'b1;
               endcase
             end
-            default: begin end
+            default: begin
+            end
           endcase
         end
 
@@ -698,11 +702,13 @@ module pio_sm
               pin_wr_o.out_dirs = new_out_dirs;
               sticky_dirs_d     = new_out_dirs;
             end
-            default: begin end
+            default: begin
+            end
           endcase
         end
 
-        default: begin end
+        default: begin
+        end
       endcase
 
       // -----------------------------------------------------------------------

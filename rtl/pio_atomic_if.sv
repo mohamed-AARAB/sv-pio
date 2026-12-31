@@ -41,12 +41,12 @@ module pio_atomic_if
     ST_XOR_WR      = 2'd2
   } atomic_state_e;
 
-  atomic_state_e            state_q, state_d;
-  logic                     wr_sent_q, wr_sent_d;
+  atomic_state_e state_q, state_d;
+  logic wr_sent_q, wr_sent_d;
   logic [CSR_ADDR_W-1:2]    xor_addr_q;
   logic [CFG_DATA_W-1:0]    xor_wdata_q;
   logic [BUS_STRB_W-1:0]    xor_wstrb_q;
-  logic [CFG_DATA_W-1:0]    xor_rdata_q, xor_rdata_d;
+  logic [CFG_DATA_W-1:0] xor_rdata_q, xor_rdata_d;
 
   alias_e                   req_alias;
   logic                     is_xor_wr;

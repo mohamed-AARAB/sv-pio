@@ -33,7 +33,7 @@ module pio_imem
     $error("pio_imem: DEPTH (%0d) must be a power of 2 and >= 2", DEPTH);
   end
 
-  logic [15:0] mem_q [DEPTH];
+  logic [15:0] mem_q[DEPTH];
 
   always_ff @(posedge clk_i or negedge rst_ni) begin : p_imem_seq
     if (!rst_ni) begin
