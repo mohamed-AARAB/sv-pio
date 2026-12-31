@@ -1,4 +1,4 @@
-"""Comprehensive cocotb verification suite for ahb5_pio_top (RP2350 PIO v1)."""
+"""Comprehensive cocotb verification suite for pio_ahb5_top (RP2350 PIO v1)."""
 
 from __future__ import annotations
 
@@ -700,7 +700,7 @@ async def test_regression_review_bugs(dut) -> None:
     await bfm.write(reg_sm(0, SM_OFF_INSTR), enc_pull(block=False))
     await ClockCycles(dut.clk_i, 2)
 
-    # 9d. ahb5_pio_core RTL-002: SMx_INSTR readback returns stalled forced instruction, not IMEM[PC]
+    # 9d. pio_core RTL-002: SMx_INSTR readback returns stalled forced instruction, not IMEM[PC]
     forced_pull = enc_pull(block=True, side=None)
     await load_program(bfm, [enc_nop()])
     await bfm.write(reg_sm(0, SM_OFF_INSTR), enc_jmp(0, 0))
@@ -712,7 +712,7 @@ async def test_regression_review_bugs(dut) -> None:
     await ClockCycles(dut.clk_i, 2)
     assert (await bfm.read(reg_sm(0, SM_OFF_INSTR))).rdata == enc_nop()
 
-    # 9e. ahb5_pio_core RTL-001: FDEBUG per-bit W1C preserves other SM bits
+    # 9e. pio_core RTL-001: FDEBUG per-bit W1C preserves other SM bits
     # Trigger TXOVER on both SM0 and SM1 by pushing 5 words into each 4-deep TX FIFO
     for sm in (0, 1):
         for i in range(5):

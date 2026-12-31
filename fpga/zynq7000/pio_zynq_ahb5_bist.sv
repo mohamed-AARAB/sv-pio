@@ -2,7 +2,7 @@
 // Copyright (c) Mohamed AARAB
 //
 /// @file pio_zynq_ahb5_bist.sv
-/// @brief Synthesizable on-chip Hardware BIST for ahb5_pio on Xilinx Zynq-7010.
+/// @brief Synthesizable on-chip Hardware BIST for sv_pio on Xilinx Zynq-7010.
 /// @details Runs an autonomous 2-phase AHB5 master FSM directly in FPGA fabric
 ///          (no CPU or JTAG required):
 ///            1. Reads DBG_CFGINFO (0x044) and verifies 32'h1020_0404 (RP2350 v1).

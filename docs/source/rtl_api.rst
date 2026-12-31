@@ -2,7 +2,7 @@
 RTL Module & Package API
 =============================
 
-This section documents every SystemVerilog package, RTL module, portable hardware primitive, and Zynq-7000 FPGA wrapper in the ``ahb5_pio`` repository. Module ports and parameters are extracted directly from the SystemVerilog sources via Doxygen and Breathe.
+This section documents every SystemVerilog package, RTL module, portable hardware primitive, and Zynq-7000 FPGA wrapper in the ``sv_pio`` repository. Module ports and parameters are extracted directly from the SystemVerilog sources via Doxygen and Breathe.
 
 Package
 -------

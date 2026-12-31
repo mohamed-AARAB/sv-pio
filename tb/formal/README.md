@@ -1,6 +1,6 @@
 # Formal Verification (`SymbiYosys`)
 
-This directory contains SymbiYosys (`.sby`) formal verification harnesses for `ahb5_pio`.
+This directory contains SymbiYosys (`.sby`) formal verification harnesses for `sv_pio`.
 
 ## Tasks
 - **`bmc`**: Bounded Model Checking (depth 20) - finds counterexamples to AHB5 protocol assertions.

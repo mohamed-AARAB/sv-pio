@@ -7,7 +7,7 @@ ENV          ?= local
 BUS          ?= ahb5
 SIM          ?= verilator
 WAVES        ?= 0
-DOCKER_IMAGE ?= ahb5_pio-eda:dev
+DOCKER_IMAGE ?= sv_pio-eda:dev
 
 TOP_MODULE   := pio_$(BUS)_top
 BUS_FILELIST := lint/bus_$(BUS).f
@@ -146,7 +146,7 @@ docker-build:
 	DOCKER_BUILDKIT=1 docker build --target dev -t $(DOCKER_IMAGE) -f docker/Dockerfile .
 
 docker-build-ci:
-	DOCKER_BUILDKIT=1 docker build --target ci-lint -t ahb5_pio-eda:ci-lint -f docker/Dockerfile .
+	DOCKER_BUILDKIT=1 docker build --target ci-lint -t sv_pio-eda:ci-lint -f docker/Dockerfile .
 
 docker-shell:
 	./docker/run-in-docker.sh bash

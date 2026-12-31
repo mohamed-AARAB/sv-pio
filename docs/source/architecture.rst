@@ -1,7 +1,7 @@
 Architecture Overview
 =====================
 
-``ahb5_pio`` is structured around a clean separation between the external host bus
+``sv_pio`` is structured around a clean separation between the external host bus
 wrapper and the internal protocol-agnostic register/core interface:
 
 1. **``pio_ahb5_if``**: Translates external AHB5 transactions (including

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate SVG hardware block symbols for ahb5_pio.
+"""Generate SVG hardware block symbols for sv_pio.
 
 Uses `symbolator` if installed in PATH; otherwise renders a clean,
 SystemVerilog-aware Symbolator-style SVG block diagram directly with zero

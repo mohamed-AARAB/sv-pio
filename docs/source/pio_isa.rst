@@ -88,7 +88,7 @@ Key Execution Rules
 RP2350 ("PIO Version 1") Additions
 ----------------------------------
 
-``ahb5_pio`` advertises ``DBG_CFGINFO.VERSION = 1`` and implements the full RP2350 PIO v1 feature set:
+``sv_pio`` advertises ``DBG_CFGINFO.VERSION = 1`` and implements the full RP2350 PIO v1 feature set:
 
 * **RX FIFO Random Access (``MOV rxfifo[y|idx], ISR`` / ``MOV OSR, rxfifo[y|idx]``):**
   When ``SHIFTCTRL.FJOIN_RX_PUT`` or ``SHIFTCTRL.FJOIN_RX_GET`` is set, the 4-entry RX FIFO acts as a 4 × 32-bit register file indexed by ``Y[1:0]`` or a 2-bit immediate, also accessible from the host bus via ``RXF_PUTGET[0..15]`` (``0x128``–``0x164``).

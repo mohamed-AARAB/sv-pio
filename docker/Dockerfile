@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1.7
-# Minimal, multi-stage SystemVerilog FPGA + ASIC EDA container for ahb5_pio
+# Minimal, multi-stage SystemVerilog FPGA + ASIC EDA container for sv_pio
 #
 # Targets:
 #   - ci-lint : Ultra-minimal lint + formal + synth image (Verilator, slang, Verible, Yosys+slang, sby, z3)
 #   - dev     : Full dev image (+ cocotb, pytest, PeakRDL, Sphinx+Breathe+Doxygen+WaveDrom+Symbolator, FuseSoC)
 #
 # Build:
-#   docker build --target dev     -t ahb5_pio-eda:dev     -f docker/Dockerfile .
-#   docker build --target ci-lint -t ahb5_pio-eda:ci-lint -f docker/Dockerfile .
+#   docker build --target dev     -t sv_pio-eda:dev     -f docker/Dockerfile .
+#   docker build --target ci-lint -t sv_pio-eda:ci-lint -f docker/Dockerfile .
 
 ARG DEBIAN_VER=trixie-slim
 ARG VERIBLE_VER=v0.0-4318-g18044dc8

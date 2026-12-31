@@ -22,7 +22,7 @@ jobs:
           file: docker/Dockerfile
           target: dev
           load: true
-          tags: ahb5_pio-eda:dev
+          tags: sv_pio-eda:dev
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -63,5 +63,5 @@ jobs:
       - name: Upload HTML Docs Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ahb5_pio-docs
+          name: sv_pio-docs
           path: build/docs/html

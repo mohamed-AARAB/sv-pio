@@ -1,4 +1,4 @@
-# Generic FPGA Timing Constraints (XDC) for ahb5_pio_top (Zynq-7000 / 7-series)
+# Generic FPGA Timing Constraints (XDC) for pio_ahb5_top (Zynq-7000 / 7-series)
 # Initial target clock: 100.0 MHz (10.0 ns)
 
 create_clock -name clk_i -period 10.0 [get_ports clk_i]

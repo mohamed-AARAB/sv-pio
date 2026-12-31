@@ -39,7 +39,7 @@ make ENV=docker docs
 
 ## Patent, Clean-Room & Non-Affiliation Notice
 
-`ahb5_pio` is an independent, clean-room SystemVerilog implementation written solely from publicly documented behavioral interfaces and timing specifications for educational and research purposes. It is **not** affiliated with, endorsed by, sponsored by, or derived from RTL or proprietary design materials of Raspberry Pi Ltd, Arm Limited, or Advanced Micro Devices, Inc.
+`sv_pio` is an independent, clean-room SystemVerilog implementation written solely from publicly documented behavioral interfaces and timing specifications for educational and research purposes. It is **not** affiliated with, endorsed by, sponsored by, or derived from RTL or proprietary design materials of Raspberry Pi Ltd, Arm Limited, or Advanced Micro Devices, Inc.
 
 **Third-Party Patents:** Implementing a programmable I/O subsystem compatible with the RP2040/RP2350 PIO architecture may implicate third-party patent rights, including patents held by Raspberry Pi Ltd (e.g., US 12,730,766 B2, EP 21830476, and related family members). The Solderpad Hardware License v2.1 applies strictly to Rights and Patents owned by contributors to this project and **does not grant any license to third-party patents**. Anyone planning commercial deployment, FPGA bitstream distribution, or ASIC fabrication should independently evaluate patent exposure in their jurisdiction and obtain legal advice or a license where appropriate.
 

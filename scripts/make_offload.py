@@ -4,7 +4,7 @@
 Usage:
     python3 scripts/make_offload.py -o build/offload/task.md \\
         --prompt-file build/offload/prompt.md \\
-        --files rtl/ahb5_pio_top.sv tb/cocotb/ahb5_bfm.py
+        --files rtl/bus/pio_ahb5_top.sv tb/cocotb/ahb5_bfm.py
 """
 
 from __future__ import annotations

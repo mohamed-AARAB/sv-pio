@@ -1,4 +1,4 @@
-ahb5_pio
+sv_pio
 Copyright (c) 2026 Mohamed AARAB
 
 Licensed under the Solderpad Hardware License, Version 2.1 (the "License");
@@ -17,7 +17,7 @@ specific language governing permissions and limitations under the License.
 Patent, Clean-Room & Non-Affiliation Notice
 ------------------------------------------------------------------------
 
-ahb5_pio is an independent, clean-room SystemVerilog implementation written
+sv_pio is an independent, clean-room SystemVerilog implementation written
 solely from publicly documented behavioral interfaces and timing specifications
 for educational and research purposes. It is not affiliated with, endorsed by,
 sponsored by, or derived from RTL or proprietary design materials of

@@ -1,4 +1,4 @@
-# Doxygen configuration for ahb5_pio (XML output consumed by Sphinx + Breathe)
+# Doxygen configuration for sv_pio (XML output consumed by Sphinx + Breathe)
 
 PROJECT_NAME           = "pio"
 PROJECT_NUMBER         = "0.2.0"

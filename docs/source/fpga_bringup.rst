@@ -2,7 +2,7 @@
 Verification & Zynq-7000 Bring-Up Guide
 =======================================
 
-``ahb5_pio`` ships with a complete containerized verification suite (cocotb, portable SystemVerilog, formal verification, and Yosys synthesis) alongside two turnkey Vivado FPGA bring-up flows targeting **Zynq-7000 / Zynq-7010** (``xc7z010clg400-1``).
+``sv_pio`` ships with a complete containerized verification suite (cocotb, portable SystemVerilog, formal verification, and Yosys synthesis) alongside two turnkey Vivado FPGA bring-up flows targeting **Zynq-7000 / Zynq-7010** (``xc7z010clg400-1``).
 
 Simulation, Formal & Synthesis Flows
 ------------------------------------

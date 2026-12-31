@@ -1,4 +1,4 @@
-"""Sphinx configuration for ahb5_pio documentation.
+"""Sphinx configuration for sv_pio documentation.
 
 Integrates:
   - Doxygen + Breathe (RTL module/port XML + PeakRDL C headers)

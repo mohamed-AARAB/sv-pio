@@ -4,7 +4,7 @@ Used by the cocotb testbench to:
   1. Encode RP2350 ("PIO version 1") instructions cleanly in Python without
      requiring external binaries at test time (exact match to pico-sdk
      `pio_instructions.h` and `pioasm` v1).
-  2. Run cycle-exact differential comparisons against `ahb5_pio_top`.
+  2. Run cycle-exact differential comparisons against `pio_ahb5_top`.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 
 # -----------------------------------------------------------------------------
-# RP2350 PIO Register Map Offsets (matches csr/ahb5_pio.rdl & pico-sdk pio.h)
+# RP2350 PIO Register Map Offsets (matches csr/pio.rdl & pico-sdk pio.h)
 # -----------------------------------------------------------------------------
 ALIAS_NORMAL = 0x0000
 ALIAS_XOR    = 0x1000

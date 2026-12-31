@@ -1,5 +1,5 @@
 # ==============================================================================
-# Constraints for ahb5_pio on Zynq-7000 / Generic FPGA
+# Constraints for sv_pio on Zynq-7000 / Generic FPGA
 # ==============================================================================
 
 # Clock constraint (100 MHz system clock)

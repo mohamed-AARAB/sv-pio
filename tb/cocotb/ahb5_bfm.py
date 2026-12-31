@@ -1,4 +1,4 @@
-"""Cycle-accurate AMBA 5 AHB Manager BFM for cocotb verification of ahb5_pio."""
+"""Cycle-accurate AMBA 5 AHB Manager BFM for cocotb verification of sv_pio."""
 
 from __future__ import annotations
 

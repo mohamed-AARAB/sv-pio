@@ -2,7 +2,7 @@
 CSR & Register Map Reference
 ============================
 
-The ``ahb5_pio`` register map is defined in SystemRDL 2.0 (``csr/pio.rdl``) and mirrors the Raspberry Pi RP2350 PIO register layout (``hardware/regs/pio.h``) so existing ``pico-sdk`` drivers and offsets work unmodified.
+The ``sv_pio`` register map is defined in SystemRDL 2.0 (``csr/pio.rdl``) and mirrors the Raspberry Pi RP2350 PIO register layout (``hardware/regs/pio.h``) so existing ``pico-sdk`` drivers and offsets work unmodified.
 
 Atomic Alias Regions
 --------------------
@@ -37,7 +37,7 @@ Every register in the 4 KB CSR space (``0x000``–``0xFFF``) is accessible throu
 Register Map Summary
 --------------------
 
-.. list-table:: ahb5_pio Register Map (Offsets ``0x000`` – ``0x184``)
+.. list-table:: sv_pio Register Map (Offsets ``0x000`` – ``0x184``)
    :widths: 15 22 10 15 38
    :header-rows: 1
 

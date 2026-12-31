@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Host-UID transparent Docker runner for ahb5_pio
+# Host-UID transparent Docker runner for sv_pio
 # Edit files natively in Neovim on your host; run EDA flows inside the minimal container
 # with zero root-owned file permission issues and persistent ccache across builds.
 
 set -euo pipefail
 
-IMAGE="${DOCKER_IMAGE:-ahb5_pio-eda:dev}"
-CCACHE_VOL="${DOCKER_CCACHE_VOL:-ahb5_pio-ccache}"
+IMAGE="${DOCKER_IMAGE:-sv_pio-eda:dev}"
+CCACHE_VOL="${DOCKER_CCACHE_VOL:-sv_pio-ccache}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 TTY_FLAGS=()

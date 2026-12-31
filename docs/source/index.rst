@@ -1,10 +1,10 @@
 ==============================
-ahb5_pio Hardware IP Datasheet
+sv_pio Hardware IP Datasheet
 ==============================
 
 **VLNV:** ``moha:periph:pio:0.2.0`` | **Bus:** AMBA® 5 AHB (32b data / 14b addr) | **ISA:** RP2350-compatible PIO v1 | **License:** Apache-2.0 WITH SHL-2.1
 
-``ahb5_pio`` is an independent, clean-room, open-source SystemVerilog implementation of a peripheral compatible with the Programmable I/O (**PIO version 1**) instruction set and register interface documented for the Raspberry Pi® RP2350 microcontroller, wrapped with an AMBA® 5 AHB subordinate interface and PeakRDL-generated Control and Status Registers (CSRs). It is designed for deterministic, cycle-accurate I/O protocol synthesis across both FPGA and ASIC targets.
+``sv_pio`` is an independent, clean-room, open-source SystemVerilog implementation of a peripheral compatible with the Programmable I/O (**PIO version 1**) instruction set and register interface documented for the Raspberry Pi® RP2350 microcontroller, wrapped with an AMBA® 5 AHB subordinate interface and PeakRDL-generated Control and Status Registers (CSRs). It is designed for deterministic, cycle-accurate I/O protocol synthesis across both FPGA and ASIC targets.
 
 Key Features
 ------------
@@ -18,7 +18,7 @@ Key Features
 
 .. note::
 
-   **Patent, Clean-Room & Non-Affiliation Notice:** ``ahb5_pio`` is an independent educational/research implementation and is not affiliated with or endorsed by Raspberry Pi Ltd, Arm Limited, or Advanced Micro Devices, Inc. Implementing a PIO-compatible subsystem may implicate third-party patents, including patents held by Raspberry Pi Ltd (e.g., US 12,730,766 B2 and EP 21830476). The Solderpad Hardware License v2.1 (``Apache-2.0 WITH SHL-2.1``) applies only to Rights and contributor-owned patents in this repository and does not grant any third-party patent rights.
+   **Patent, Clean-Room & Non-Affiliation Notice:** ``sv_pio`` is an independent educational/research implementation and is not affiliated with or endorsed by Raspberry Pi Ltd, Arm Limited, or Advanced Micro Devices, Inc. Implementing a PIO-compatible subsystem may implicate third-party patents, including patents held by Raspberry Pi Ltd (e.g., US 12,730,766 B2 and EP 21830476). The Solderpad Hardware License v2.1 (``Apache-2.0 WITH SHL-2.1``) applies only to Rights and contributor-owned patents in this repository and does not grant any third-party patent rights.
 
    *Trademarks:* Raspberry Pi is a trademark of Raspberry Pi Ltd. Arm and AMBA are registered trademarks of Arm Limited (or its subsidiaries) in the US and/or elsewhere. AMD, Zynq, and Vivado are trademarks of Advanced Micro Devices, Inc.
 

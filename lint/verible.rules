@@ -1,4 +1,4 @@
-# Verible style lint rules for ahb5_pio
+# Verible style lint rules for sv_pio
 # Reference: https://chipsalliance.github.io/verible/verilog_lint.html
 
 +line-length=length:100

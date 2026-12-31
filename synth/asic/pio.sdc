@@ -1,4 +1,4 @@
-# Synopsys Design Constraints (SDC) for ahb5_pio_top (ASIC / OpenSTA / LibreLane)
+# Synopsys Design Constraints (SDC) for pio_ahb5_top (ASIC / OpenSTA / LibreLane)
 # Target clock: 200.0 MHz (5.0 ns)
 
 create_clock -name clk_i -period 5.0 [get_ports clk_i]

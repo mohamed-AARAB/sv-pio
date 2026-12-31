@@ -82,7 +82,7 @@ module pio_sm
     // Synchronized (or bypassed) GPIO inputs
     input  logic [31:0] gpio_in_i,
 
-    // Masked pin & direction writes (resolved by priority mux in ahb5_pio_core)
+    // Masked pin & direction writes (resolved by priority mux in pio_core)
     output sm_pin_wr_t  pin_wr_o
 );
 

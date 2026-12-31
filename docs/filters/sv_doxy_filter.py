@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SystemVerilog-to-C++ Doxygen INPUT_FILTER for ahb5_pio.
+"""SystemVerilog-to-C++ Doxygen INPUT_FILTER for sv_pio.
 
 Extracts `///` and `///<` docstrings, file-level `@brief`/`@details` headers,
 packages, typedef enums/structs, modules, parameters, and ports into clean
