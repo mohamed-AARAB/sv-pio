@@ -1,0 +1,51 @@
+{
+	"pioASMVersion": "2.3.1",
+	"publicSymbols": {
+	},
+	"programs": [
+		{
+			"name": "i2c_master",
+			"pioVersion": 0,
+			"wrapTarget": 3,
+			"wrap": 16,
+			"origin": -1,
+			"usedGPIORanges": 0,
+			"publicSymbols": {
+			},
+			"publicLabels": {
+			},
+			"in": null,
+			"out": null,
+			"setCount": null,
+			"sideset": {"size": 2, "optional": true, "pindirs": true},
+			"movStatus": null,
+			"fifoConfig": null,
+			"clockDiv": null,
+			"instructions": [
+				{"hex": "606F", "instruction": "out    null, 15"},
+				{"hex": "60F0", "instruction": "out    exec, 16"},
+				{"hex": "0003", "instruction": "jmp    3"},
+				{"hex": "6021", "instruction": "out    x, 1"},
+				{"hex": "0026", "instruction": "jmp    !x, 6"},
+				{"hex": "0000", "instruction": "jmp    0"},
+				{"hex": "E027", "instruction": "set    x, 7"},
+				{"hex": "6781", "instruction": "out    pindirs, 1             [7]"},
+				{"hex": "B742", "instruction": "nop                    side 0 [7]"},
+				{"hex": "27A1", "instruction": "wait   1 pin, 1               [7]"},
+				{"hex": "1F47", "instruction": "jmp    x--, 7          side 1 [7]"},
+				{"hex": "E780", "instruction": "set    pindirs, 0             [7]"},
+				{"hex": "B742", "instruction": "nop                    side 0 [7]"},
+				{"hex": "23A1", "instruction": "wait   1 pin, 1               [3]"},
+				{"hex": "4301", "instruction": "in     pins, 1                [3]"},
+				{"hex": "8020", "instruction": "push   block"},
+				{"hex": "7F67", "instruction": "out    null, 7         side 1 [7]"}
+			],
+			"codeBlocks": [
+
+			],
+			"langOpts": [
+
+			]
+		}
+	]
+}

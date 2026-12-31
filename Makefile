@@ -34,7 +34,7 @@ help:
 	@echo "  lint            Run full static lint suite (Verilator + slang + Verible)"
 	@echo "  csr             Generate PeakRDL SV, C header, Markdown/HTML docs from csr/pio.rdl"
 	@echo "  pioasm          Build host pioasm 2.3.1 from /usr/share/pico-sdk/tools/pioasm"
-	@echo "  pio-progs       Assemble tb/programs/*.pio -> build/programs/*.json via pioasm"
+	@echo "  pio-progs       Assemble tb/programs/*.pio -> tb/programs/generated/*.json via pioasm"
 	@echo "  sim             Run cocotb + Verilator verification suite (WAVES=1 for FST)"
 	@echo "  sim-waves       Run cocotb simulation with FST waveform capture"
 	@echo "  sim-sv          Run portable SV testbenches (tb_pio_$(BUS)_portable + Zynq BIST)"
@@ -91,10 +91,10 @@ $(PIOASM_BIN):
 	cp build/tools/pioasm_build/pioasm $(PIOASM_BIN)
 
 pio-progs: $(PIOASM_BIN)
-	mkdir -p build/programs
+	mkdir -p tb/programs/generated
 	@for f in tb/programs/*.pio; do \
 	  [ -e "$$f" ] || continue; \
-	  out="build/programs/$$(basename "$$f" .pio).json"; \
+	  out="tb/programs/generated/$$(basename "$$f" .pio).json"; \
 	  echo "[pioasm] $$f -> $$out"; \
 	  $(PIOASM_BIN) -o json "$$f" "$$out"; \
 	done

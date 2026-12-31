@@ -1,0 +1,41 @@
+{
+	"pioASMVersion": "2.3.1",
+	"publicSymbols": {
+	},
+	"programs": [
+		{
+			"name": "rxfifo_capture",
+			"pioVersion": 1,
+			"wrapTarget": 0,
+			"wrap": 6,
+			"origin": -1,
+			"usedGPIORanges": 0,
+			"publicSymbols": {
+			},
+			"publicLabels": {
+			},
+			"in": null,
+			"out": null,
+			"setCount": null,
+			"sideset": null,
+			"movStatus": null,
+			"fifoConfig": "PIO_FIFO_JOIN_TXPUT",
+			"clockDiv": null,
+			"instructions": [
+				{"hex": "20E0", "instruction": "wait   1 jmppin"},
+				{"hex": "E043", "instruction": "set    y, 3"},
+				{"hex": "A0C0", "instruction": "mov    isr, pins"},
+				{"hex": "8010", "instruction": "mov    rxfifo[y], isr"},
+				{"hex": "0082", "instruction": "jmp    y--, 2"},
+				{"hex": "A061", "instruction": "mov    pindirs, x"},
+				{"hex": "C000", "instruction": "irq    nowait 0"}
+			],
+			"codeBlocks": [
+
+			],
+			"langOpts": [
+
+			]
+		}
+	]
+}

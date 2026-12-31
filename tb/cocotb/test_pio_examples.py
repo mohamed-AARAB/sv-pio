@@ -11,7 +11,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, Event, ReadOnly, RisingEdge
 
 ROOT = Path(__file__).resolve().parents[2]
-PROG_DIR = ROOT / "build" / "programs"
+PROG_DIR = ROOT / "tb" / "programs" / "generated"
 
 sys.path.insert(0, str(ROOT / "tb" / "model"))
 sys.path.insert(0, str(ROOT / "tb" / "cocotb" / "monitors"))
