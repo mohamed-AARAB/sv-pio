@@ -18,30 +18,30 @@ module pio_axil_top
     /// Active-low asynchronous reset.
     input  logic                 rst_ni,
 
-    // AMBA 4 AXI4-Lite Subordinate Port — Write Address Channel
+    // AMBA 4 AXI4-Lite Subordinate Port - Write Address Channel
     input  logic [ADDR_W-1:0]    awaddr_i,
     input  logic [2:0]           awprot_i,
     input  logic                 awvalid_i,
     output logic                 awready_o,
 
-    // AMBA 4 AXI4-Lite Subordinate Port — Write Data Channel
+    // AMBA 4 AXI4-Lite Subordinate Port - Write Data Channel
     input  logic [DATA_W-1:0]    wdata_i,
     input  logic [BUS_STRB_W-1:0] wstrb_i,
     input  logic                 wvalid_i,
     output logic                 wready_o,
 
-    // AMBA 4 AXI4-Lite Subordinate Port — Write Response Channel
+    // AMBA 4 AXI4-Lite Subordinate Port - Write Response Channel
     output logic [1:0]           bresp_o,
     output logic                 bvalid_o,
     input  logic                 bready_i,
 
-    // AMBA 4 AXI4-Lite Subordinate Port — Read Address Channel
+    // AMBA 4 AXI4-Lite Subordinate Port - Read Address Channel
     input  logic [ADDR_W-1:0]    araddr_i,
     input  logic [2:0]           arprot_i,
     input  logic                 arvalid_i,
     output logic                 arready_o,
 
-    // AMBA 4 AXI4-Lite Subordinate Port — Read Data Channel
+    // AMBA 4 AXI4-Lite Subordinate Port - Read Data Channel
     output logic [DATA_W-1:0]    rdata_o,
     output logic [1:0]           rresp_o,
     output logic                 rvalid_o,

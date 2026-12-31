@@ -123,7 +123,7 @@ module pio_ahb5_if
 
   // ---------------------------------------------------------------------------
   // Peripheral bus request output (depends only on registered state + hwdata_i,
-  // never on bus_rsp_i — keeps the AHB5 <-> subsystem path free of loops)
+  // never on bus_rsp_i - keeps the AHB5 <-> subsystem path free of loops)
   // ---------------------------------------------------------------------------
   always_comb begin : p_bus_req_comb
     bus_req_o       = '0;

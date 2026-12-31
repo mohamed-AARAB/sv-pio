@@ -18,7 +18,7 @@ Key Features
 
 .. note::
 
-   **Patent, Clean-Room & Non-Affiliation Notice:** ``ahb5_pio`` is an independent educational/research implementation and is not affiliated with or endorsed by Raspberry Pi Ltd, Arm Limited, or Advanced Micro Devices, Inc. Implementing a PIO-compatible subsystem may implicate third-party patents—including patents held by Raspberry Pi Ltd (e.g., US 12,730,766 B2 and EP 21830476). The Solderpad Hardware License v2.1 (``Apache-2.0 WITH SHL-2.1``) applies only to Rights and contributor-owned patents in this repository and does not grant any third-party patent rights.
+   **Patent, Clean-Room & Non-Affiliation Notice:** ``ahb5_pio`` is an independent educational/research implementation and is not affiliated with or endorsed by Raspberry Pi Ltd, Arm Limited, or Advanced Micro Devices, Inc. Implementing a PIO-compatible subsystem may implicate third-party patents, including patents held by Raspberry Pi Ltd (e.g., US 12,730,766 B2 and EP 21830476). The Solderpad Hardware License v2.1 (``Apache-2.0 WITH SHL-2.1``) applies only to Rights and contributor-owned patents in this repository and does not grant any third-party patent rights.
 
    *Trademarks:* Raspberry Pi is a trademark of Raspberry Pi Ltd. Arm and AMBA are registered trademarks of Arm Limited (or its subsidiaries) in the US and/or elsewhere. AMD, Zynq, and Vivado are trademarks of Advanced Micro Devices, Inc.
 

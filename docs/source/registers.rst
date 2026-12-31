@@ -69,12 +69,12 @@ Register Map Summary
    * - ``0x010``–``0x01C``
      - ``TXF0`` – ``TXF3``
      - WO
-     - ``—``
+     - ``-``
      - Direct write ports pushing 32-bit words into SM0–SM3 TX FIFOs.
    * - ``0x020``–``0x02C``
      - ``RXF0`` – ``RXF3``
      - RO
-     - ``—``
+     - ``-``
      - Direct read ports popping 32-bit words from SM0–SM3 RX FIFOs.
    * - ``0x030``
      - ``IRQ``
@@ -109,7 +109,7 @@ Register Map Summary
    * - ``0x048``–``0x0C4``
      - ``INSTR_MEM0`` – ``INSTR_MEM31``
      - WO
-     - ``—``
+     - ``-``
      - Write-only 16-bit instruction memory slots ``[15:0]`` (32 entries, stride ``0x4``).
    * - ``0x0C8`` + ``n*0x18``
      - ``SMn_CLKDIV`` (``n=0..3``)

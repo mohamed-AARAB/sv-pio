@@ -24,7 +24,7 @@ endif
         docker-build docker-build-ci docker-shell
 
 help:
-	@echo "moha:periph:pio — Multi-Bus FPGA + ASIC PIO IP Makefile"
+	@echo "moha:periph:pio - Multi-Bus FPGA + ASIC PIO IP Makefile"
 	@echo ""
 	@echo "Usage: make [ENV=local|docker] [BUS=ahb5] <target>"
 	@echo ""

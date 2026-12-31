@@ -4,10 +4,10 @@
 /// @file pio_subsys.sv
 /// @brief Bus-agnostic RP2350-compatible PIO subsystem.
 /// @details Bundles the three bus-independent layers of the PIO peripheral:
-///          1. `pio_atomic_if` — RP2xxx atomic register alias engine
+///          1. `pio_atomic_if` - RP2xxx atomic register alias engine
 ///             (+0x1000 XOR, +0x2000 SET, +0x3000 CLR).
-///          2. `pio_csr`       — PeakRDL-generated RP2350 PIO register bank.
-///          3. `pio_core`      — 4-SM PIO execution engine, FIFOs, IMEM, GPIOs.
+///          2. `pio_csr`       - PeakRDL-generated RP2350 PIO register bank.
+///          3. `pio_core`      - 4-SM PIO execution engine, FIFOs, IMEM, GPIOs.
 ///
 ///          Every bus-specific wrapper (`pio_ahb5_top`, `pio_axil_top`,
 ///          `pio_apb_top`, …) simply pairs its bus adapter with `pio_subsys`.

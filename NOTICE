@@ -24,7 +24,7 @@ sponsored by, or derived from RTL or proprietary design materials of
 Raspberry Pi Ltd, Arm Limited, or Advanced Micro Devices, Inc.
 
 Implementing a programmable I/O subsystem compatible with the RP2040/RP2350
-PIO architecture may implicate third-party patent rights—including patents
+PIO architecture may implicate third-party patent rights, including patents
 held by Raspberry Pi Ltd (e.g., US 12,730,766 B2, EP 21830476, and related
 family members). The License applies solely to Rights and Patents owned by
 contributors to this repository and does not grant any license to third-party

@@ -29,30 +29,30 @@ module pio_axil_if
     /// Active-low asynchronous reset.
     input  logic              rst_ni,
 
-    // AMBA 4 AXI4-Lite Subordinate Interface — Write Address Channel
+    // AMBA 4 AXI4-Lite Subordinate Interface - Write Address Channel
     input  logic [ADDR_W-1:0] awaddr_i,
     input  logic [2:0]        awprot_i,
     input  logic              awvalid_i,
     output logic              awready_o,
 
-    // AMBA 4 AXI4-Lite Subordinate Interface — Write Data Channel
+    // AMBA 4 AXI4-Lite Subordinate Interface - Write Data Channel
     input  logic [DATA_W-1:0] wdata_i,
     input  logic [STRB_W-1:0] wstrb_i,
     input  logic              wvalid_i,
     output logic              wready_o,
 
-    // AMBA 4 AXI4-Lite Subordinate Interface — Write Response Channel
+    // AMBA 4 AXI4-Lite Subordinate Interface - Write Response Channel
     output logic [1:0]        bresp_o,
     output logic              bvalid_o,
     input  logic              bready_i,
 
-    // AMBA 4 AXI4-Lite Subordinate Interface — Read Address Channel
+    // AMBA 4 AXI4-Lite Subordinate Interface - Read Address Channel
     input  logic [ADDR_W-1:0] araddr_i,
     input  logic [2:0]        arprot_i,
     input  logic              arvalid_i,
     output logic              arready_o,
 
-    // AMBA 4 AXI4-Lite Subordinate Interface — Read Data Channel
+    // AMBA 4 AXI4-Lite Subordinate Interface - Read Data Channel
     output logic [DATA_W-1:0] rdata_o,
     output logic [1:0]        rresp_o,
     output logic              rvalid_o,
@@ -132,7 +132,7 @@ module pio_axil_if
 
   // ---------------------------------------------------------------------------
   // Peripheral bus request output (depends only on registered state, never on
-  // bus_rsp_i — keeps the AXI4-Lite <-> subsystem path free of UNOPTFLAT loops)
+  // bus_rsp_i - keeps the AXI4-Lite <-> subsystem path free of UNOPTFLAT loops)
   // ---------------------------------------------------------------------------
   always_comb begin : p_bus_req_comb
     bus_req_o = '0;
