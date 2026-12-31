@@ -37,6 +37,10 @@ make ENV=docker docs
 | `docs/` | Sphinx + Breathe + Doxygen (with SV filter) + WaveDrom + Symbolator datasheet |
 | `docker/` | Hyper-optimized multi-stage `Dockerfile` (`ci-lint` & `dev`) + host-UID wrapper |
 
+## Development & AI Assistance Notice
+
+Portions of the RTL boilerplate, testbenches, scripts, and documentation in `sv_pio` were drafted with the assistance of AI coding tools under human architectural direction and review. All code is verified against the RP2350 PIO v1 behavioral specification through static linting (Verilator, `slang`, Verible), SymbiYosys formal proofs, cocotb and portable SystemVerilog simulations, and Yosys synthesis in CI.
+
 ## Patent, Clean-Room & Non-Affiliation Notice
 
 `sv_pio` is an independent, clean-room SystemVerilog implementation written solely from publicly documented behavioral interfaces and timing specifications for educational and research purposes. It is **not** affiliated with, endorsed by, sponsored by, or derived from RTL or proprietary design materials of Raspberry Pi Ltd, Arm Limited, or Advanced Micro Devices, Inc.
